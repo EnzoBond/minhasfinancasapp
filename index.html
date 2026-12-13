@@ -12,13 +12,13 @@
 :root{--bg:#090b17;--card:#11142a;--ink:#eef0fb;--mut:#9a9dbd;--line:#23274a;--field:#4f5480;--acc:#b7b9ff;--hl:#c4c6ff;--ok:#7fe0a4;--sky:#9db4ff;--bad:#ff8f8f;--on:#090b17;
   --amber:#f5c06a;--violet:#d4a8ff;--pink:#ff9ecd;--teal:#5fd8c0;--sand:#dccba8;--grey:#9a9dbd;--tint:16%;
   --shadow:0 1px 0 rgba(255,255,255,.05) inset,0 18px 40px -22px rgba(0,0,0,.8);--r:22px;--ease:cubic-bezier(.2,.7,.2,1);
-  --disp:Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--star:#fff;padding-top:env(safe-area-inset-top,0px);color-scheme:dark}
+  --disp:Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--star:#fff;--glow:radial-gradient(900px 600px at 70% -15%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 65%);padding-top:env(safe-area-inset-top,0px);color-scheme:dark}
 :root[data-theme="light"]{--bg:#f4f4fb;--card:#fff;--ink:#0d1024;--mut:#5a5d78;--line:#e1e2ef;--field:#8d90ad;--hl:#3c46c0;--ok:#1f7a45;--sky:#3949c4;--bad:#b42318;
   --amber:#a8650a;--violet:#7a3fd0;--pink:#b8326f;--teal:#0f7a64;--sand:#7d6a43;--grey:#5f6278;--tint:13%;--star:#3c46c0;
   --shadow:0 1px 2px rgba(13,16,36,.06),0 12px 28px -18px rgba(13,16,36,.3);color-scheme:light}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(900px 600px at 70% -15%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 65%) fixed;color:var(--ink);font:16px/1.5 var(--disp);padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+body{margin:0;min-height:100vh;background:var(--glow),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.5 var(--disp);padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 /* Céu: estrelas fixas pequenas (::before) e algumas maiores que piscam devagar (::after). Não recebem toques. */
 body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;color:var(--star)}
 body::before{opacity:.55;background:
@@ -30,6 +30,40 @@ body::after{opacity:.7;background:
   radial-gradient(2px 2px at 180px 340px,currentColor 50%,transparent 51%),radial-gradient(1.5px 1.5px at 400px 30px,currentColor 50%,transparent 51%);background-size:460px 420px;animation:twinkle 4s ease-in-out infinite alternate}
 :root[data-theme="light"] body::before{opacity:.18}:root[data-theme="light"] body::after{opacity:.25}
 @keyframes twinkle{from{opacity:.15}to{opacity:.75}}
+/* ---------- Temas extras (Ajustes → Aparência). Só cor e fundo; o layout é o mesmo. ---------- */
+/* Full black: preto puro (tela AMOLED gasta menos), branco como sinal, quase sem estrelas */
+:root[data-theme="black"]{--bg:#000;--card:#0b0b0d;--ink:#f5f5f5;--mut:#a0a0a8;--line:#1f1f24;--field:#4a4a52;--acc:#f5f5f5;--hl:#fff;--on:#000;--ok:#6ee7a0;--sky:#a8b8ff;--bad:#ff8080;--glow:none;--star:#fff}
+:root[data-theme="black"] body::before{opacity:.18}:root[data-theme="black"] body::after{display:none}
+/* Vice (inspirado em GTA 6): pôr do sol neon em Miami, rosa-choque e água-marinha, sol listrado no horizonte */
+:root[data-theme="vice"]{--bg:#160a22;--card:#22102f;--ink:#fff3fa;--mut:#c9adcf;--line:#3b1f4c;--field:#7a5590;--acc:#ff4fa3;--hl:#ff8cc4;--on:#160a22;--ok:#3ee8d0;--sky:#ffb35c;--bad:#ff7a59;--violet:#c79bff;--star:#ffd0ea;
+  --glow:repeating-linear-gradient(180deg,transparent 0 10px,var(--bg) 10px 13px) 50% calc(100% - 70px)/480px 130px no-repeat,radial-gradient(240px 240px at 50% calc(100% - 20px),#ffb35c 0,#ff4fa3 55%,transparent 70%),
+    linear-gradient(180deg,transparent 40%,color-mix(in srgb,#ff4fa3 22%,transparent) 85%,color-mix(in srgb,#ffb35c 26%,transparent)),radial-gradient(800px 500px at 100% -10%,color-mix(in srgb,#3ee8d0 16%,transparent),transparent 60%)}
+:root[data-theme="vice"] body::before{opacity:.35}
+:root[data-theme="vice"] h1{font-style:italic;letter-spacing:-.06em}
+:root[data-theme="vice"] .hero2{border-color:color-mix(in srgb,#ff4fa3 40%,var(--line))}
+/* Satsui (inspirado no Evil Ryu, SF4): preto-sangue, vermelho intenso, aura roxa e brasas subindo */
+:root[data-theme="satsui"]{--bg:#0b0505;--card:#170a0b;--ink:#f6ecea;--mut:#b79e9b;--line:#35191b;--field:#704244;--acc:#c8102e;--hl:#ff5a62;--on:#fff;--ok:#7fe0a4;--sky:#b45cff;--bad:#ff8a5c;--star:#ff5a2e;
+  --glow:radial-gradient(700px 520px at 0% 105%,color-mix(in srgb,#8a2be2 26%,transparent),transparent 62%),radial-gradient(800px 520px at 100% -10%,color-mix(in srgb,#c8102e 30%,transparent),transparent 60%)}
+:root[data-theme="satsui"] body::before{opacity:.45}
+:root[data-theme="satsui"] body::after{animation:embers 12s linear infinite;opacity:.8}
+@keyframes embers{from{background-position:0 0}to{background-position:0 -420px}}
+:root[data-theme="satsui"] h1{text-transform:uppercase;letter-spacing:-.03em}
+:root[data-theme="satsui"] .hero2{border-color:color-mix(in srgb,#c8102e 45%,var(--line))}
+/* Caderno (original): folha pautada com margem vermelha, tinta azul e marca-texto amarelo */
+:root[data-theme="caderno"]{--bg:#f5efe2;--card:#fffdf7;--ink:#1d2a44;--mut:#5b6072;--line:#e6ddcb;--field:#9a9181;--acc:#ffd23f;--hl:#1d2a44;--on:#1d2a44;--ok:#1f7a45;--sky:#1d4ed8;--bad:#c0392b;
+  --amber:#a8650a;--violet:#6a4fd0;--pink:#b8326f;--teal:#0f7a64;--sand:#7d6a43;--grey:#5f646b;--tint:14%;--star:transparent;color-scheme:light;
+  --shadow:0 1px 2px rgba(29,42,68,.06),0 10px 24px -16px rgba(29,42,68,.3);
+  --glow:linear-gradient(90deg,transparent 0 22px,rgba(214,69,69,.35) 22px 23.5px,transparent 23.5px),linear-gradient(#d9e2f1 1px,transparent 1px) 0 0/100% 30px}
+:root[data-theme="caderno"] body::before,:root[data-theme="caderno"] body::after{display:none}
+:root[data-theme="caderno"] h1 em{background:linear-gradient(transparent 58%,var(--acc) 58% 92%,transparent 92%);padding:0 3px}
+:root[data-theme="caderno"] .hero2{border-color:var(--line)}
+/* Seletor de tema */
+.thms{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}
+.thm{display:flex;flex-direction:column;gap:6px;padding:6px 6px 8px;border:1px solid var(--line);border-radius:16px;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
+.thm i{height:58px;border-radius:11px;background:var(--b);display:flex;align-items:flex-end;gap:5px;padding:8px;border:1px solid color-mix(in srgb,var(--c) 25%,transparent)}
+.thm i::before{content:"";width:38%;height:10px;border-radius:5px;background:var(--a)}
+.thm i::after{content:"";width:16%;height:10px;border-radius:5px;background:var(--c);opacity:.6}
+.thm.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 main{position:relative;max-width:640px;margin:0 auto;padding:14px 16px}
 b,small,.tx,.cell,.chs,.pill{font-variant-numeric:tabular-nums}
 .pos{color:var(--ok)}.neg{color:var(--bad)}
@@ -794,11 +828,15 @@ function saveEdit(){
 
 /* ---------- Backup JSON ---------- */
 const exportData=()=>JSON.stringify({app:"minhas-financas",version:1,exportedAt:new Date().toISOString(),tx:S.tx,goals:S.goals,ch:S.ch,bills:S.bills},null,2);
-const theme=()=>cfg().theme==="light"?"light":"dark";
+// [id, nome, fundo, sinal, texto] — as três cores só desenham a miniatura do seletor.
+const THEMES=[["dark","Céu","#090b17","#b7b9ff","#eef0fb"],["light","Claro","#f4f4fb","#b7b9ff","#0d1024"],["black","Full black","#000","#f5f5f5","#f5f5f5"],
+  ["vice","Vice (GTA 6)","linear-gradient(180deg,#160a22 30%,#ff4fa3 80%,#ffb35c)","#3ee8d0","#fff3fa"],["satsui","Satsui (Evil Ryu)","radial-gradient(circle at 0 100%,#4a1a6e,#0b0505 70%)","#c8102e","#f6ecea"],
+  ["caderno","Caderno","repeating-linear-gradient(#fffdf7 0 9px,#d9e2f1 9px 10px)","#ffd23f","#1d2a44"]];
+const theme=()=>THEMES.some(t=>t[0]===cfg().theme)?cfg().theme:"dark";
 function applyTheme(){document.documentElement.dataset.theme=theme()}
 function setTheme(t){S.cfg=Object.assign(cfg(),{theme:t});save(false);applyTheme();render()}
-function themeCard(){const b=(k,l)=>`<button type="button" class="${theme()===k?"on":""}" aria-pressed="${theme()===k}" onclick="setTheme('${k}')">${l}</button>`;
-  return `<div class="card"><b>Aparência</b><div class="seg" role="group" aria-label="Tema" style="margin-top:10px">${b("dark","Escuro")}${b("light","Claro")}</div>
+function themeCard(){
+  return `<div class="card"><b>Aparência</b><div class="thms" role="group" aria-label="Tema">${THEMES.map(([k,l,bg,a,c])=>`<button type="button" class="thm ${theme()===k?"on":""}" aria-pressed="${theme()===k}" onclick="setTheme('${k}')"><i style="--b:${bg};--a:${a};--c:${c}" aria-hidden="true"></i>${l}</button>`).join("")}</div>
   <label class="chk" style="margin-top:12px"><input type="checkbox" ${cfg().calHome?"checked":""} onchange="setCalHome(this.checked)"> Mostrar o calendário de contas no Início</label></div>`}
 function bk(){
   return `${themeCard()}${syncCard()}<div class="card"><b>Exportar</b><p style="color:var(--mut);margin:6px 0">Gera um arquivo JSON com todos os seus dados. Pode ser lido por outros apps.</p>
