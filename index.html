@@ -146,9 +146,15 @@ body::after{opacity:.7;background:
 :root[data-theme="endless"]{--bg:#111111;--card:#1a1a1a;--ink:#ececec;--mut:#a6a6a6;--line:color-mix(in srgb,#ececec 14%,#1a1a1a);--field:color-mix(in srgb,#ececec 42%,#1a1a1a);--acc:#d8d8d8;--on:#111111;--hl:#ffffff;--sky:#8a8a8a;--ok:#8fdc8f;--bad:#ff8a80;--glow:none;--star:#ececec;}
 :root[data-theme="endless"] body::before{opacity:.6;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}:root[data-theme="endless"] body::after{display:none}
 :root[data-theme="endless"] body::before{opacity:.16}:root[data-theme="endless"]{--glow:radial-gradient(120% 90% at 50% 40%,transparent 50%,rgba(0,0,0,.7))}
-:root[data-theme="blonde"]{--bg:#0f2a2a;--card:#153636;--ink:#f2fbf8;--mut:#a9c6c1;--line:color-mix(in srgb,#f2fbf8 14%,#153636);--field:color-mix(in srgb,#f2fbf8 42%,#153636);--acc:#9be36b;--on:#0f2a2a;--hl:#9be36b;--sky:#6ec6e6;--ok:#8fdc8f;--bad:#ff8a80;--glow:none;--star:#f2fbf8;}
-:root[data-theme="blonde"] body::before{opacity:.6;background:linear-gradient(rgba(110,198,230,.12) 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,rgba(110,198,230,.12) 1px,transparent 1px) 0 0/26px 26px}:root[data-theme="blonde"] body::after{display:none}
-:root[data-theme="blonde"] body::before{opacity:1}:root[data-theme="blonde"] h1{text-transform:lowercase}
+/* Blonde (capa "blond"): moldura branco-gelo, título preto em minúsculas, a foto no meio com azulejo cinza-esverdeado, o cabelo verde-limão como sinal, pele marrom no gráfico e o código de barras */
+:root[data-theme="blonde"]{--bg:#ecece9;--card:#fafaf8;--ink:#111;--mut:#55585a;--line:#dcdcd8;--field:#8d9190;--acc:#86c440;--on:#111;--hl:#111;--sky:#7a5038;--ok:#1f6f3a;--bad:#b42318;--star:transparent;--glow:none;
+  --amber:#a8650a;--violet:#6a4fd0;--pink:#b8326f;--teal:#0f7a64;--sand:#7d6a43;--grey:#5f646b;--tint:14%;color-scheme:light;--shadow:0 1px 2px rgba(0,0,0,.06),0 10px 24px -16px rgba(0,0,0,.3)}
+:root[data-theme="blonde"] body::before{inset:calc(92px + env(safe-area-inset-top,0px)) 18px 0;opacity:1;background:linear-gradient(rgba(255,255,255,.35) 1.5px,transparent 1.5px) 0 0/44px 44px,linear-gradient(90deg,rgba(255,255,255,.35) 1.5px,transparent 1.5px) 0 0/44px 44px,linear-gradient(180deg,#a7b0a9,#8d978f 60%,#6f7a72)}
+:root[data-theme="blonde"] body::after{display:none}
+:root[data-theme="blonde"] h1{text-transform:lowercase;font-weight:800;letter-spacing:-.055em}:root[data-theme="blonde"] h1 em{color:var(--ink)}
+:root[data-theme="blonde"] .hero2{border-color:var(--line)}
+:root[data-theme="blonde"] .hero2::after{content:"";position:absolute;right:20px;top:20px;width:46px;height:18px;opacity:.75;pointer-events:none;background:repeating-linear-gradient(90deg,#111 0 1px,transparent 1px 3px,#111 3px 5px,transparent 5px 6px,#111 6px 7px,transparent 7px 9px)}
+:root[data-theme="blonde"] :is(.chip:not(.on),.empty,#msg){background:var(--card);color:var(--ink)}
 :root[data-theme="chanel"]{--bg:#0c0c0c;--card:#161616;--ink:#f5f5f5;--mut:#a8a8a8;--line:color-mix(in srgb,#f5f5f5 14%,#161616);--field:color-mix(in srgb,#f5f5f5 42%,#161616);--acc:#f5f5f5;--on:#0c0c0c;--hl:#ffffff;--sky:#9a9a9a;--ok:#8fdc8f;--bad:#ff8a80;--glow:none;--star:#f5f5f5;}
 :root[data-theme="chanel"] body::before{opacity:.6;background:linear-gradient(90deg,transparent 50%,#efefef 50%)}:root[data-theme="chanel"] body::after{display:none}
 :root[data-theme="chanel"] body::before{opacity:1}
@@ -972,7 +978,7 @@ const THEMES=[["dark","Céu","Noite estrelada e lavanda","Do app",["#090b17","#1
   ["nostalgia", "nostalgia, ULTRA.", "O carro laranja no meio do mato", "Frank Ocean", ["#0f1f14", "#3e6b35", "#f27a1a", "#f6a04d"]],
   ["orange", "channel ORANGE", "O quadrado laranja chapado", "Frank Ocean", ["#f7931e", "#fba94d", "#1a1205", "#fff"]],
   ["endless", "Endless", "Preto e branco granulado, como o filme", "Frank Ocean", ["#111", "#4a4a4a", "#d8d8d8", "#fff"]],
-  ["blonde", "Blonde", "Azulejo do chuveiro e o cabelo verde", "Frank Ocean", ["#0f2a2a", "#6ec6e6", "#9be36b", "#f2a7b5"]],
+  ["blonde", "Blonde", "A capa blond: moldura clara, azulejo e o cabelo verde", "Frank Ocean", ["#ecece9", "#8d978f", "#86c440", "#7a5038"]],
   ["chanel", "Chanel", "Os dois lados: preto e branco", "Frank Ocean", ["#0c0c0c", "#f5f5f5", "#0c0c0c", "#f5f5f5"]],
   ["provider", "Provider", "Degradê azul, lilás, rosa e pêssego da capa", "Frank Ocean", ["#1d7fe6", "#9a6fd6", "#f07c7c", "#f59a5c"]],
   ["lens", "Lens", "Azul de lente com reflexo de luz", "Frank Ocean", ["#061a24", "#0b2633", "#3fd0ff", "#eaf8ff"]]];
