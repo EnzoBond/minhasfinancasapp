@@ -123,8 +123,16 @@ body::after{opacity:.7;background:
 :root[data-theme="ye"]{--bg:#1c242d;--card:#26303b;--ink:#eef2f5;--mut:#aab7c3;--line:color-mix(in srgb,#eef2f5 14%,#26303b);--field:color-mix(in srgb,#eef2f5 42%,#26303b);--acc:#6bff5a;--on:#1c242d;--hl:#6bff5a;--sky:#8ea3b5;--ok:#8fdc8f;--bad:#ff8a80;--glow:none;--star:#eef2f5;}
 :root[data-theme="ye"] body::before{opacity:.6;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'><path d='M0 120V78l40-20 30 14 46-46 34 30 28-18 52 44 40-30 36 22 50-40 44 34v52z' fill='%23111820'/></svg>") 50% 100%/100% 34vh no-repeat}:root[data-theme="ye"] body::after{display:none}
 :root[data-theme="ye"] body::before{opacity:1}:root[data-theme="ye"]{--glow:linear-gradient(180deg,#5d6b7a,#1c242d 60%)}
-:root[data-theme="ksg"]{--bg:#221632;--card:#2e1f42;--ink:#fff4ea;--mut:#c9b9d6;--line:color-mix(in srgb,#fff4ea 14%,#2e1f42);--field:color-mix(in srgb,#fff4ea 42%,#2e1f42);--acc:#ff8a3d;--on:#221632;--hl:#ffd34d;--sky:#7fd3e6;--ok:#8fdc8f;--bad:#ff8a80;--glow:none;--star:#fff4ea;}
-:root[data-theme="ksg"]{--star:#ffd34d;--glow:radial-gradient(800px 520px at 50% -10%,color-mix(in srgb,#ff8a3d 28%,transparent),transparent 60%),radial-gradient(600px 400px at 0% 100%,color-mix(in srgb,#f7a8c4 18%,transparent),transparent 60%)}
+/* Kids See Ghosts: o céu da pintura (magenta → coral → laranja → amarelo), o Fuji branco ao fundo, nuvens azuis redondas embaixo, fantasmas creme e o tronco vermelho-ferrugem */
+:root[data-theme="ksg"]{--bg:#f3a35e;--card:rgba(255,249,238,.74);--ink:#2a1a14;--mut:#5a463c;--line:rgba(42,26,20,.12);--field:#8c776a;--acc:#2f6d8e;--on:#fff;--hl:#a8341f;--sky:#2f6d8e;--ok:#175a2b;--bad:#95200f;--star:transparent;
+  --amber:#a8650a;--violet:#6a4fd0;--pink:#b8326f;--teal:#0f7a64;--sand:#7d6a43;--grey:#5f646b;--tint:16%;color-scheme:light;--shadow:0 10px 30px -18px rgba(90,30,30,.5);
+  --glow:radial-gradient(700px 420px at 0% 0%,rgba(214,60,130,.55),transparent 60%),linear-gradient(180deg,#d9467e 0%,#ec6f72 18%,#f59a5e 36%,#f8c56c 52%,#f5dc9a 64%,#cfe0d4 78%,#8fc0d6 90%,#5c9ec4 100%)}
+:root[data-theme="ksg"] body::before{opacity:1;background:radial-gradient(circle at 8% 96%,#2f6d8e 0 60px,transparent 61px),radial-gradient(circle at 22% 100%,#3c7fa6 0 48px,transparent 49px),radial-gradient(circle at 40% 98%,#2f6d8e 0 56px,transparent 57px),radial-gradient(circle at 62% 101%,#3c7fa6 0 52px,transparent 53px),radial-gradient(circle at 84% 97%,#2f6d8e 0 62px,transparent 63px),radial-gradient(circle at 96% 92%,#4f93b8 0 40px,transparent 41px),radial-gradient(circle at 4% 86%,#4f93b8 0 30px,transparent 31px),radial-gradient(circle at 30% 90%,#5a9fc2 0 26px,transparent 27px),radial-gradient(circle at 74% 88%,#5a9fc2 0 28px,transparent 29px),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 140' preserveAspectRatio='none'><path d='M0 140 150 30q50-30 100 0l150 110z' fill='%23fff6ec' opacity='.7'/><path d='M150 30q50-30 100 0l-22 14-14-8-14 10-14-9-14 9-14-7z' fill='%23ffffff'/></svg>") 50% 64%/120% 30vh no-repeat}:root[data-theme="ksg"] body::after{display:none}
+:root[data-theme="ksg"] :is(.card,.hero2,.row2,.mres span,nav,#sheet .spn){-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);border-color:rgba(255,255,255,.6)}
+:root[data-theme="ksg"] .hero2{background:linear-gradient(160deg,rgba(255,252,245,.86),rgba(255,249,238,.68))}
+:root[data-theme="ksg"] :is(input,select,textarea){background:#fffaf1}
+:root[data-theme="ksg"] :is(.chip:not(.on),.empty,#msg){background:var(--card);color:var(--ink)}
+:root[data-theme="ksg"] #today{color:#2a1a14;background:rgba(255,249,238,.78);padding:4px 10px;border-radius:12px}:root[data-theme="ksg"] h1{color:#fff8ef;text-shadow:0 1px 12px rgba(120,20,60,.35)}:root[data-theme="ksg"] h1 em{color:#ffe9a0}
 :root[data-theme="yandhi"]{--bg:#0e1524;--card:#172036;--ink:#eef1f7;--mut:#aab3c6;--line:color-mix(in srgb,#eef1f7 14%,#172036);--field:color-mix(in srgb,#eef1f7 42%,#172036);--acc:#c9ced8;--on:#0e1524;--hl:#dfe4ee;--sky:#6f8fd8;--ok:#8fdc8f;--bad:#ff8a80;--glow:none;--star:#eef1f7;}
 :root[data-theme="yandhi"] body::before{opacity:.6;background:repeating-radial-gradient(circle at 88% 10%,rgba(201,206,216,.10) 0 2px,transparent 2px 7px)}:root[data-theme="yandhi"] body::after{display:none}
 :root[data-theme="yandhi"] body::before{-webkit-mask-image:radial-gradient(circle at 88% 10%,#000 0 210px,transparent 212px);mask-image:radial-gradient(circle at 88% 10%,#000 0 210px,transparent 212px);opacity:1}
@@ -154,7 +162,9 @@ body::after{opacity:.7;background:
 /* Provider: o degradê da capa (azul → lilás → rosa → pêssego) ocupando a tela, a faixa cinza do título no topo, cartões claros e foscos e texto preto, com grão de foto lavada */
 :root[data-theme="provider"]{--bg:#7a6fdc;--card:rgba(246,245,249,.74);--ink:#111114;--mut:#4a4a55;--line:rgba(17,17,20,.12);--field:#8a8a96;--acc:#111114;--on:#fff;--hl:#111114;--sky:#1d7fe6;--ok:#155a2c;--bad:#991b12;--star:transparent;
   --amber:#a8650a;--violet:#6a4fd0;--pink:#b8326f;--teal:#0f7a64;--sand:#7d6a43;--grey:#5f646b;--tint:16%;color-scheme:light;--shadow:0 10px 30px -18px rgba(40,20,80,.55);
-  --glow:linear-gradient(180deg,#bcbcc0 0 calc(84px + env(safe-area-inset-top,0px)),transparent 0),linear-gradient(180deg,#1d7fe6 0%,#5f78e6 22%,#9a6fd6 42%,#d46fb4 62%,#f07c7c 80%,#f59a5c 100%)}
+  --glow:linear-gradient(180deg,#1d7fe6 0%,#5f78e6 22%,#9a6fd6 42%,#d46fb4 62%,#f07c7c 80%,#f59a5c 100%)}
+:root[data-theme="provider"] .top{position:sticky;top:0;z-index:4;margin:-14px -16px 18px;padding:calc(22px + env(safe-area-inset-top,0px)) 16px 14px;background:#bcbcc0;box-shadow:0 6px 18px -12px rgba(0,0,0,.35)}
+:root[data-theme="provider"]{padding-top:0}
 :root[data-theme="provider"] body::before{opacity:.22;mix-blend-mode:overlay;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}:root[data-theme="provider"] body::after{display:none}
 :root[data-theme="provider"] h1{text-transform:lowercase;font-weight:800;letter-spacing:-.05em}:root[data-theme="provider"] h1 em{color:var(--ink)}
 :root[data-theme="provider"] :is(.card,.hero2,.row2,.mres span,nav,#sheet .spn){-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-color:rgba(255,255,255,.5)}
@@ -961,7 +971,7 @@ const THEMES=[["dark","Céu","Noite estrelada e lavanda","Do app",["#090b17","#1
   ["yeezus", "Yeezus", "O CD prateado com reflexo de arco-íris e a fita vermelha", "Kanye West", ["#e8e9eb", "#7fe6f4", "#f3a6e2", "#e2231a"]],
   ["tlop", "The Life of Pablo", "Laranja vivo, preto e um toque de rosa", "Kanye West", ["#f26f21", "#fff1e4", "#161616", "#e8508f"]],
   ["ye", "ye", "Montanhas no fim de tarde e verde neon", "Kanye West", ["#3e4a57", "#8ea3b5", "#26303b", "#6bff5a"]],
-  ["ksg", "Kids See Ghosts", "Pastel de pintura japonesa: laranja, rosa e azul", "Kanye West", ["#221632", "#ff8a3d", "#f7a8c4", "#7fd3e6"]],
+  ["ksg", "Kids See Ghosts", "O céu da pintura, o Fuji, nuvens azuis e fantasmas", "Kanye West", ["#d9467e", "#f59a5e", "#f8c56c", "#2f6d8e"]],
   ["yandhi", "Yandhi", "MiniDisc prateado e azul", "Kanye West", ["#0e1524", "#6f8fd8", "#c9ced8", "#eef1f7"]],
   ["jik", "Jesus Is King", "Disco azul-royal no escuro", "Kanye West", ["#070b1f", "#2f55ff", "#8fa6ff", "#c9a24a"]],
   ["donda", "Donda", "Preto absoluto, sem enfeite", "Kanye West", ["#000", "#050505", "#3a3a3a", "#fff"]],
