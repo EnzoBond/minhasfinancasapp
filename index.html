@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Minhas Finanças</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=JetBrains+Mono:wght@600..800&display=swap" rel="stylesheet">
 <style>
 /* Direção visual: design-system/minhas-financas/MASTER.md ("céu calmo"): noite azul-tinta, estrelas, lavanda como sinal, Geist em tudo.
    Escuro é o padrão; o claro vem de data-theme="light" (Ajustes). --hl é a lavanda de texto (escurece no claro para ter contraste). */
@@ -57,13 +57,41 @@ body::after{opacity:.7;background:
 :root[data-theme="caderno"] body::before,:root[data-theme="caderno"] body::after{display:none}
 :root[data-theme="caderno"] h1 em{background:linear-gradient(transparent 58%,var(--acc) 58% 92%,transparent 92%);padding:0 3px}
 :root[data-theme="caderno"] .hero2{border-color:var(--line)}
-/* Seletor de tema */
-.thms{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}
-.thm{display:flex;flex-direction:column;gap:6px;padding:6px 6px 8px;border:1px solid var(--line);border-radius:16px;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
-.thm i{height:58px;border-radius:11px;background:var(--b);display:flex;align-items:flex-end;gap:5px;padding:8px;border:1px solid color-mix(in srgb,var(--c) 25%,transparent)}
-.thm i::before{content:"";width:38%;height:10px;border-radius:5px;background:var(--a)}
-.thm i::after{content:"";width:16%;height:10px;border-radius:5px;background:var(--c);opacity:.6}
-.thm.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+/* Original: as cores do primeiro redesenho (tinta preta, lima, azul-gelo) com a grade de pontos */
+:root[data-theme="original"]{--bg:#001011;--card:#06191b;--ink:#fffffc;--mut:#9ba5a7;--line:#16302f;--field:#56696c;--acc:#98ce00;--hl:#98ce00;--ok:#98ce00;--sky:#6ccff6;--bad:#ff8a80;--on:#001011;--star:#fffffc;
+  --glow:radial-gradient(1000px 520px at 100% -10%,color-mix(in srgb,#6ccff6 13%,transparent),transparent 65%)}
+:root[data-theme="original"] body::before{opacity:.12;background:radial-gradient(circle at 1px 1px,currentColor 1px,transparent 0) 0 0/22px 22px;-webkit-mask-image:linear-gradient(#000,transparent 55%);mask-image:linear-gradient(#000,transparent 55%)}
+:root[data-theme="original"] body::after{display:none}
+/* Darcula (JetBrains): cinza do editor, laranja das palavras-chave, amarelo das funções, calha de números à esquerda */
+:root[data-theme="darcula"]{--bg:#2b2b2b;--card:#313335;--ink:#c9d1d9;--mut:#a4a4a4;--line:#45484a;--field:#6b6e70;--acc:#cc7832;--hl:#ffc66d;--ok:#9fc46b;--sky:#6897bb;--bad:#ff6b68;--on:#1e1e1e;--violet:#b294bb;--star:transparent;
+  --glow:linear-gradient(90deg,#313335 0 8px,#4a4d4f 8px 9px,transparent 9px)}
+:root[data-theme="darcula"] body::before,:root[data-theme="darcula"] body::after{display:none}
+:root[data-theme="darcula"] h1,:root[data-theme="vscode"] h1{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:22px;letter-spacing:-.04em}
+:root[data-theme="darcula"] h1::before{content:"fun ";color:var(--acc);font-weight:600}
+/* VS Code (Dark Modern): preto-grafite, azul da barra de status, azul-claro das variáveis */
+:root[data-theme="vscode"]{--bg:#1f1f1f;--card:#181818;--ink:#cccccc;--mut:#a0a0a0;--line:#2b2b2b;--field:#5a5a5a;--acc:#0078d4;--hl:#9cdcfe;--ok:#4ec9b0;--sky:#569cd6;--bad:#f48771;--on:#fff;--violet:#c586c0;--amber:#dcdcaa;--star:transparent;
+  --glow:linear-gradient(180deg,#181818 0 4px,#0078d4 4px 6px,transparent 6px)}
+:root[data-theme="vscode"] body::before,:root[data-theme="vscode"] body::after{display:none}
+:root[data-theme="vscode"] h1::before{content:"// ";color:#6a9955;font-weight:600}
+/* CS2: ardósia escura, laranja dos TR contra azul dos CT, listras de fita de perigo bem fracas */
+:root[data-theme="cs2"]{--bg:#11151b;--card:#1a2028;--ink:#e8ecf1;--mut:#9ca8b5;--line:#2a323d;--field:#56606d;--acc:#de9b35;--hl:#f0b65a;--ok:#8cd17d;--sky:#7d9bd6;--bad:#ff6b5e;--on:#11151b;--star:#de9b35;
+  --glow:radial-gradient(700px 480px at -10% -10%,color-mix(in srgb,#de9b35 20%,transparent),transparent 60%),radial-gradient(700px 480px at 110% 110%,color-mix(in srgb,#5d79ae 24%,transparent),transparent 60%),repeating-linear-gradient(135deg,transparent 0 22px,rgba(255,255,255,.018) 22px 44px)}
+:root[data-theme="cs2"] body::after{display:none}:root[data-theme="cs2"] body::before{opacity:.25}
+:root[data-theme="cs2"] h1{text-transform:uppercase;letter-spacing:.01em;font-style:italic}
+/* Fallen: preto e amarelo com uma faixa diagonal de camisa e um fio verde-amarelo */
+:root[data-theme="fallen"]{--bg:#0b0b0b;--card:#161616;--ink:#f7f3e3;--mut:#aaa595;--line:#2a2a2a;--field:#5c5a50;--acc:#ffd400;--hl:#ffd400;--ok:#3ddc84;--sky:#ffd400;--bad:#ff6b6b;--on:#0b0b0b;--star:transparent;
+  --glow:linear-gradient(125deg,transparent 0 62%,rgba(255,212,0,.13) 62% 70%,rgba(0,156,59,.16) 70% 72%,transparent 72%)}
+:root[data-theme="fallen"] body::before,:root[data-theme="fallen"] body::after{display:none}
+:root[data-theme="fallen"] h1{text-transform:uppercase;letter-spacing:-.01em}
+/* Seletor de tema: linha com a paleta na Aparência; a lista completa abre numa folha e troca ao vivo */
+.trow{display:flex;align-items:center;gap:14px;width:100%;padding:10px 12px 10px 10px;margin-top:8px;border:1px solid var(--line);border-radius:16px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.trow .grow b{font-size:15px;font-weight:600}.trow .grow small{font-size:13px}
+.trow[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.trow .ck{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--field);display:grid;place-items:center}
+.trow[aria-pressed="true"] .ck{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.sw{display:flex;flex:none;width:64px;height:44px;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 18%,transparent)}
+.sw i{flex:1}.sw i:first-child{flex:1.7}
+.tgrp{display:block;margin:18px 0 0;font-size:13px;font-weight:600;color:var(--mut)}
 main{position:relative;max-width:640px;margin:0 auto;padding:14px 16px}
 b,small,.tx,.cell,.chs,.pill{font-variant-numeric:tabular-nums}
 .pos{color:var(--ok)}.neg{color:var(--bad)}
@@ -789,7 +817,7 @@ function openEdit(id){
   document.body.classList.add("noscroll");edPv();
 }
 function closeEdit(){const sh=$("#sheet");if(sh)sh.remove();document.body.classList.remove("noscroll");ed=null}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(ed)closeEdit();if(bsh)closeBill()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(ed||$("#sheet.ths"))closeEdit();if(bsh)closeBill()}});
 function edIn(src){
   if(!ed)return;
   if(src==="t"){ed.drv="t";ed.target=+$("#etar").value}
@@ -829,14 +857,32 @@ function saveEdit(){
 /* ---------- Backup JSON ---------- */
 const exportData=()=>JSON.stringify({app:"minhas-financas",version:1,exportedAt:new Date().toISOString(),tx:S.tx,goals:S.goals,ch:S.ch,bills:S.bills},null,2);
 // [id, nome, fundo, sinal, texto] — as três cores só desenham a miniatura do seletor.
-const THEMES=[["dark","Céu","#090b17","#b7b9ff","#eef0fb"],["light","Claro","#f4f4fb","#b7b9ff","#0d1024"],["black","Full black","#000","#f5f5f5","#f5f5f5"],
-  ["vice","Vice (GTA 6)","linear-gradient(180deg,#160a22 30%,#ff4fa3 80%,#ffb35c)","#3ee8d0","#fff3fa"],["satsui","Satsui (Evil Ryu)","radial-gradient(circle at 0 100%,#4a1a6e,#0b0505 70%)","#c8102e","#f6ecea"],
-  ["caderno","Caderno","repeating-linear-gradient(#fffdf7 0 9px,#d9e2f1 9px 10px)","#ffd23f","#1d2a44"]];
+// [id, nome, descrição, grupo, cores da paleta: fundo, cartão, sinal, texto]
+const THEMES=[["dark","Céu","Noite estrelada e lavanda","Do app",["#090b17","#11142a","#b7b9ff","#eef0fb"]],
+  ["original","Original","Tinta preta, lima e azul-gelo do começo","Do app",["#001011","#06191b","#98ce00","#6ccff6"]],
+  ["light","Claro","Branco com lavanda","Do app",["#f4f4fb","#fff","#b7b9ff","#0d1024"]],
+  ["black","Full black","Preto puro, gasta menos bateria em AMOLED","Do app",["#000","#0b0b0d","#f5f5f5","#a0a0a8"]],
+  ["caderno","Caderno","Folha pautada e marca-texto","Do app",["#f5efe2","#fffdf7","#ffd23f","#1d2a44"]],
+  ["darcula","Darcula","O escuro do JetBrains","Editores",["#2b2b2b","#6897bb","#cc7832","#ffc66d"]],
+  ["vscode","VS Code","Dark Modern do Visual Studio Code","Editores",["#1f1f1f","#4ec9b0","#0078d4","#9cdcfe"]],
+  ["cs2","CS2","Laranja dos TR contra o azul dos CT","Jogos",["#11151b","#1a2028","#de9b35","#7d9bd6"]],
+  ["fallen","Fallen","Preto e amarelo, com faixa de camisa","Jogos",["#0b0b0b","#161616","#ffd400","#3ddc84"]],
+  ["vice","Vice (GTA 6)","Pôr do sol neon em Miami","Jogos",["#160a22","#ff4fa3","#ffb35c","#3ee8d0"]],
+  ["satsui","Satsui (Evil Ryu)","Vermelho-sangue, aura roxa e brasas","Jogos",["#0b0505","#170a0b","#c8102e","#8a2be2"]]];
+const sw=c=>`<span class="sw" aria-hidden="true">${c.map(x=>`<i style="background:${x}"></i>`).join("")}</span>`;
 const theme=()=>THEMES.some(t=>t[0]===cfg().theme)?cfg().theme:"dark";
 function applyTheme(){document.documentElement.dataset.theme=theme()}
-function setTheme(t){S.cfg=Object.assign(cfg(),{theme:t});save(false);applyTheme();render()}
-function themeCard(){
-  return `<div class="card"><b>Aparência</b><div class="thms" role="group" aria-label="Tema">${THEMES.map(([k,l,bg,a,c])=>`<button type="button" class="thm ${theme()===k?"on":""}" aria-pressed="${theme()===k}" onclick="setTheme('${k}')"><i style="--b:${bg};--a:${a};--c:${c}" aria-hidden="true"></i>${l}</button>`).join("")}</div>
+function setTheme(t){S.cfg=Object.assign(cfg(),{theme:t});save(false);applyTheme();render();if($("#sheet.ths"))openThemes()}
+function openThemes(){
+  let sh=$("#sheet");if(!sh){sh=document.createElement("div");sh.id="sheet";document.body.appendChild(sh)}
+  const top=sh.querySelector(".spn")?.scrollTop||0;let g="";sh.className="ths";
+  sh.innerHTML=`<div class="sbk" onclick="closeEdit()"></div><div class="spn" role="dialog" aria-modal="true" aria-label="Escolher tema">
+  <div class="shd"><b class="h2">Tema</b><button class="x" onclick="closeEdit()" aria-label="Fechar">×</button></div><small class="sub">Toque para ver o app com o tema na hora.</small>
+  ${THEMES.map(([k,l,d,gr,c])=>(gr!==g?`<span class="tgrp">${g=gr}</span>`:"")+`<button type="button" class="trow" aria-pressed="${theme()===k}" onclick="setTheme('${k}')">${sw(c)}<span class="grow"><b>${l}</b><small>${d}</small></span><span class="ck">${theme()===k?ic("M5 12l5 5 9-10",16):""}</span></button>`).join("")}</div>`;
+  sh.querySelector(".spn").scrollTop=top;document.body.classList.add("noscroll");
+}
+function themeCard(){const t=THEMES.find(x=>x[0]===theme());
+  return `<div class="card"><b>Aparência</b><button type="button" class="trow" onclick="openThemes()" aria-label="Tema: ${t[1]}. Trocar tema">${sw(t[4])}<span class="grow"><b>${t[1]}</b><small>${t[2]}</small></span><span class="chev">${ic("m9 6 6 6-6 6")}</span></button>
   <label class="chk" style="margin-top:12px"><input type="checkbox" ${cfg().calHome?"checked":""} onchange="setCalHome(this.checked)"> Mostrar o calendário de contas no Início</label></div>`}
 function bk(){
   return `${themeCard()}${syncCard()}<div class="card"><b>Exportar</b><p style="color:var(--mut);margin:6px 0">Gera um arquivo JSON com todos os seus dados. Pode ser lido por outros apps.</p>
