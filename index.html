@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Minhas Finanças</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=JetBrains+Mono:wght@600..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=JetBrains+Mono:wght@600..800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 <style>
 /* Direção visual: design-system/minhas-financas/MASTER.md ("céu calmo"): noite azul-tinta, estrelas, lavanda como sinal, Geist em tudo.
    Escuro é o padrão; o claro vem de data-theme="light" (Ajustes). --hl é a lavanda de texto (escurece no claro para ter contraste). */
@@ -171,9 +171,17 @@ body::after{opacity:.7;background:
 :root[data-theme="provider"] :is(input,select,textarea){background:#fff}
 :root[data-theme="provider"] :is(.chip,.empty,#msg){background:var(--card);color:var(--ink)}:root[data-theme="provider"] .empty{border-radius:var(--r)}
 :root[data-theme="provider"] .top .x{background:#111114;color:#fff;border-color:#111114}
-:root[data-theme="lens"]{--bg:#061a24;--card:#0b2633;--ink:#eaf8ff;--mut:#9fc2d1;--line:color-mix(in srgb,#eaf8ff 14%,#0b2633);--field:color-mix(in srgb,#eaf8ff 42%,#0b2633);--acc:#3fd0ff;--on:#061a24;--hl:#8be3ff;--sky:#3fd0ff;--ok:#8fdc8f;--bad:#ff8a80;--glow:none;--star:#eaf8ff;}
-:root[data-theme="lens"] body::before{opacity:.6;background:radial-gradient(circle at 80% 14%,rgba(255,255,255,.35) 0 6px,transparent 7px),radial-gradient(circle at 80% 14%,transparent 0 60px,rgba(63,208,255,.18) 61px 63px,transparent 64px),radial-gradient(circle at 64% 30%,rgba(63,208,255,.14) 0 22px,transparent 23px),radial-gradient(circle at 52% 41%,rgba(255,255,255,.08) 0 12px,transparent 13px)}:root[data-theme="lens"] body::after{display:none}
-:root[data-theme="lens"] body::before{opacity:1}:root[data-theme="lens"]{--glow:radial-gradient(500px 400px at 80% 14%,color-mix(in srgb,#3fd0ff 22%,transparent),transparent 60%)}
+/* Lens: céu azul com nuvens em cima, campo verde de flores amarelas embaixo, a silhueta preta como cartões, o "lens" escrito à mão e o sorriso banguela */
+:root[data-theme="lens"]{--bg:#7cc4f5;--card:#0b0b0b;--ink:#ffffff;--mut:#b8b8b8;--line:#262626;--field:#6e6e6e;--acc:#ffd21f;--on:#0b0b0b;--hl:#0b0b0b;--sky:#6cc4ff;--ok:#8fdc8f;--bad:#ff8a80;--star:transparent;
+  --glow:radial-gradient(120px 46px at 18% 9%,#fff 60%,transparent 62%),radial-gradient(90px 38px at 28% 12%,#fff 60%,transparent 62%),radial-gradient(140px 50px at 82% 15%,#fff 60%,transparent 62%),radial-gradient(80px 34px at 92% 19%,#fff 60%,transparent 62%),
+    linear-gradient(180deg,#3d9be9 0%,#6fb9f2 30%,#bfe2fb 58%,#5aa83a 60%,#3f8f2a 100%)}
+:root[data-theme="lens"] body::before{inset:auto 0 0 0;height:40vh;opacity:1;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='80'><circle cx='43' cy='21' r='3.5' fill='%23ffd21f'/><circle cx='11' cy='70' r='2' fill='%23ffb31a'/><circle cx='76' cy='9' r='2.5' fill='%23ffd21f'/><circle cx='13' cy='57' r='3.5' fill='%23ffd21f'/><circle cx='32' cy='13' r='3.5' fill='%23ffd21f'/><circle cx='107' cy='74' r='2' fill='%23ffd21f'/><circle cx='82' cy='76' r='2' fill='%23fff6c2'/><circle cx='76' cy='52' r='2' fill='%23ffd21f'/><circle cx='7' cy='73' r='2.5' fill='%23ffb31a'/><circle cx='55' cy='20' r='2' fill='%23fff6c2'/><circle cx='41' cy='73' r='2.5' fill='%23ffd21f'/><circle cx='76' cy='75' r='2.5' fill='%23ffb31a'/><circle cx='14' cy='72' r='2' fill='%23fff6c2'/><circle cx='9' cy='28' r='3.5' fill='%23fff6c2'/><circle cx='56' cy='42' r='3.5' fill='%23fff6c2'/><circle cx='60' cy='48' r='3' fill='%23ffd21f'/><circle cx='103' cy='25' r='2.5' fill='%23ffd21f'/><circle cx='75' cy='40' r='3.5' fill='%23ffb31a'/><circle cx='95' cy='59' r='3' fill='%23fff6c2'/><circle cx='11' cy='17' r='3.5' fill='%23ffd21f'/><circle cx='98' cy='45' r='2.5' fill='%23ff9f1c'/><circle cx='55' cy='7' r='2' fill='%23fff6c2'/><circle cx='75' cy='42' r='3' fill='%23ffb31a'/><circle cx='78' cy='65' r='3.5' fill='%23ffd21f'/><circle cx='109' cy='13' r='3' fill='%23ff9f1c'/><circle cx='91' cy='10' r='2' fill='%23ffb31a'/><circle cx='84' cy='75' r='3.5' fill='%23ffb31a'/><circle cx='93' cy='51' r='3' fill='%23ffd21f'/><circle cx='61' cy='47' r='2.5' fill='%23fff6c2'/><circle cx='16' cy='65' r='2' fill='%23ffd21f'/><circle cx='100' cy='38' r='2.5' fill='%23ffd21f'/><circle cx='52' cy='52' r='3.5' fill='%23ffd21f'/><circle cx='23' cy='59' r='3.5' fill='%23fff6c2'/><circle cx='37' cy='19' r='3.5' fill='%23fff6c2'/></svg>") 0 0/120px 80px,linear-gradient(180deg,#5aa83a,#3f8f2a)}
+:root[data-theme="lens"] body::after{display:none}
+:root[data-theme="lens"] h1{font-family:Caveat,"Segoe Print",cursive;font-weight:700;font-size:36px;letter-spacing:0;color:#0b0b0b;transform:rotate(-2deg)}
+:root[data-theme="lens"] #today{color:#0b0b0b}:root[data-theme="lens"] :is(input,select,textarea){background:#1a1a1a}
+:root[data-theme="lens"] .hero2{border-color:#0b0b0b;background:#0b0b0b}
+:root[data-theme="lens"] .hero2::after{content:"";position:absolute;right:18px;top:18px;width:58px;height:29px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'><path d='M3 6q27 30 54 0q-6 20-27 21Q9 26 3 6z' fill='white'/><path d='M14 11v9M22 13v11M38 13v11M46 11v9' stroke='%230b0b0b' stroke-width='1.6'/><rect x='27' y='12' width='6' height='9' fill='%230b0b0b'/></svg>") no-repeat center/contain;pointer-events:none}
+:root[data-theme="lens"] :is(.chip:not(.on),.empty,#msg){background:var(--card);color:var(--ink)}
 :root:is([data-theme="tlop"],[data-theme="orange"]) :is(input,select,textarea){background:#fff8ef}
 /* Seletor de tema: linha com a paleta na Aparência; a lista completa abre numa folha e troca ao vivo */
 .trow{display:flex;align-items:center;gap:14px;width:100%;padding:10px 12px 10px 10px;margin-top:8px;border:1px solid var(--line);border-radius:16px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
@@ -981,7 +989,7 @@ const THEMES=[["dark","Céu","Noite estrelada e lavanda","Do app",["#090b17","#1
   ["blonde", "Blonde", "A capa blond: moldura clara, azulejo e o cabelo verde", "Frank Ocean", ["#ecece9", "#8d978f", "#86c440", "#7a5038"]],
   ["chanel", "Chanel", "Os dois lados: preto e branco", "Frank Ocean", ["#0c0c0c", "#f5f5f5", "#0c0c0c", "#f5f5f5"]],
   ["provider", "Provider", "Degradê azul, lilás, rosa e pêssego da capa", "Frank Ocean", ["#1d7fe6", "#9a6fd6", "#f07c7c", "#f59a5c"]],
-  ["lens", "Lens", "Azul de lente com reflexo de luz", "Frank Ocean", ["#061a24", "#0b2633", "#3fd0ff", "#eaf8ff"]]];
+  ["lens", "Lens", "Silhueta preta, céu azul e campo de flores", "Frank Ocean", ["#3d9be9", "#0b0b0b", "#ffd21f", "#3f8f2a"]]];
 const sw=c=>`<span class="sw" aria-hidden="true">${c.map(x=>`<i style="background:${x}"></i>`).join("")}</span>`;
 const theme=()=>THEMES.some(t=>t[0]===cfg().theme)?cfg().theme:"dark";
 function applyTheme(){document.documentElement.dataset.theme=theme()}
