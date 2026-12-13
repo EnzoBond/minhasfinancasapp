@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Minhas Finanças</title>
+<!-- iPhone: "Adicionar à Tela de Início" abre em tela cheia com nome e ícone -->
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Finanças">
+<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap" rel="stylesheet">
 <style>
@@ -441,6 +446,7 @@ document.addEventListener("click",e=>{
   if(act==="delch")S.ch=S.ch.filter(x=>x.id!==id);
   if(act==="delbill"){S.bills=S.bills.filter(x=>x.id!==id);closeBill()}
   if(act==="bill"){openBill(id);return}
+  if(act==="editbill"){openMonths=id;openBill(id);$("#sheet details.rem[open]")?.scrollIntoView({block:"start"});return}
   if(act==="delm"){const b=S.bills.find(x=>x.id===id),k=a.dataset.k;if(b&&!(b.paid&&b.paid[k])){b.ms=(b.ms||[]).filter(x=>x!==k);if(b.amt)delete b.amt[k]}}
   if(act==="addm"){const b=S.bills.find(x=>x.id===id);if(b&&!b.date){const L=monthsOf(b);b.ms=[...(b.ms||[]),a.dataset.dir==="-1"?addM(L.length?L[0]:nextDue(b.day),-1):L.length?addM(L[L.length-1],1):nextDue(b.day)];if(bsh!==id)openBill(id)}}
   if(act==="togch"){chOpen[id]=!isOpen(S.ch.find(x=>x.id===id));render();return} // só visual: não grava nem sincroniza
@@ -599,6 +605,7 @@ const cBill=x=>{if(!x)return null;const o={id:str(x.id||uid(),20),name:str(x.nam
   if(x.amt&&typeof x.amt==="object")for(const k in x.amt)if(/^(once|\d{4}-\d{2})$/.test(k)&&num(x.amt[k])>0)o.amt[k]=num(x.amt[k]);
   if(x.rem&&typeof x.rem==="object"){const c=Math.round(num(x.rem.c));o.rem={w:!!x.rem.w,d1:!!x.rem.d1,d0:!!x.rem.d0,c:c>=1&&c<=60?c:0}}
   if(x.rep===false)o.rep=false;
+  if(/^\d{4}-\d{2}$/.test(x.from))o.from=x.from;
   if(Array.isArray(x.ms))o.ms=[...new Set(x.ms.filter(k=>/^\d{4}-\d{2}$/.test(k)))].slice(-60);
   return o};
 
@@ -606,13 +613,26 @@ const cBill=x=>{if(!x)return null;const o={id:str(x.id||uid(),20),name:str(x.nam
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const ym=d=>iso(d).slice(0,7),addM=(k,n)=>{const [y,m]=k.split("-").map(Number);return ym(new Date(y,m-1+n,1))};
 const rep=b=>!b.date&&b.rep!==false; // conta de todo mês (contas antigas, sem o campo, são de todo mês)
-const dueOf=(b,k)=>{if(k==="once")return new Date(b.date+"T12:00:00");const [y,m]=k.split("-").map(Number);return new Date(y,m-1,Math.min(b.day,new Date(y,m,0).getDate()),12)};
+const dueRaw=(b,k)=>{if(k==="once")return new Date(b.date+"T12:00:00");const [y,m]=k.split("-").map(Number);return new Date(y,m-1,Math.min(b.day,new Date(y,m,0).getDate()),12)};
+// Feriados nacionais com banco fechado: fixos + os que dependem da Páscoa (Carnaval seg/ter, Sexta-feira Santa, Corpus Christi).
+const HOL={},hol=y=>HOL[y]||(HOL[y]=(()=>{const a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,
+  l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1,e=n=>iso(new Date(y,mo-1,da+n,12));
+  return new Set(["01-01","04-21","05-01","09-07","10-12","11-02","11-15","11-20","12-25"].map(x=>y+"-"+x).concat([e(-48),e(-47),e(-2),e(60)]))})());
+console.assert(hol(2026).has("2026-02-17")&&hol(2026).has("2026-04-03")&&hol(2026).has("2026-06-04")&&!hol(2026).has("2026-04-06"),"feriados móveis");
+// Vencimento em fim de semana ou feriado vale no próximo dia útil (boleto e fatura podem ser pagos nesse dia sem multa).
+const util=d=>{const r=new Date(d);while(r.getDay()%6===0||hol(r.getFullYear()).has(iso(r)))r.setDate(r.getDate()+1);return r};
+const dueOf=(b,k)=>util(dueRaw(b,k));
+// Aviso quando a data escolhida não é dia útil: "cai num sábado, vale segunda, 15/12".
+function utilTxt(d){const u=util(d);if(+u===+d)return"";const w=x=>x.toLocaleDateString("pt-BR",{weekday:"long"}).replace("-feira","");
+  return `Dia ${d.getDate()} cai ${d.getDay()%6===0?"num "+w(d):"num feriado"}, vale ${w(u)}, ${u.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})}`}
+// Primeiro mês de uma conta de todo mês (b.from guarda o mês escolhido quando é depois do atual).
+const firstM=b=>b.from&&b.from>ym(new Date())?b.from:ym(new Date());
 // Meses que a conta mostra. Todo mês: o atual + os que o usuário adicionou ou preencheu. Senão: só os adicionados (os passados só enquanto não pagos).
 function monthsOf(b){if(b.date)return["once"];const cur=ym(new Date()),ks=new Set([...(b.ms||[]),...Object.keys(b.paid||{}),...Object.keys(b.amt||{})].filter(k=>k!=="once"));
-  if(rep(b))ks.add(cur);return [...ks].filter(k=>k>=cur||!rep(b)&&(b.ms||[]).includes(k)&&!(b.paid&&b.paid[k])).sort()}
+  if(rep(b))ks.add(firstM(b));return [...ks].filter(k=>k>=cur||!rep(b)&&(b.ms||[]).includes(k)&&!(b.paid&&b.paid[k])).sort()}
 // Mês em destaque: o atual (todo mês) ou o primeiro em aberto; none = nenhum mês adicionado.
 function inst(b){const t=new Date();t.setHours(12,0,0,0);
-  const L=monthsOf(b),key=rep(b)?ym(t):(L.find(k=>!(b.paid&&b.paid[k]))||L[L.length-1]);
+  const L=monthsOf(b),key=rep(b)?firstM(b):(L.find(k=>!(b.paid&&b.paid[k]))||L[L.length-1]);
   if(!key)return {key:null,due:new Date(8.64e15),paid:true,none:true,diff:0};
   const due=dueOf(b,key);return {key,due,paid:!!(b.paid&&b.paid[key]),diff:Math.round((due-t)/864e5)}}
 function st(i){return i.none?["Nenhum mês em aberto",""]:i.paid?["Paga ✓","pos"]:i.diff<0?[`Atrasada há ${pl(-i.diff,"dia","dias")}`,"neg"]:i.diff===0?["Vence hoje","neg"]:[`Vence em ${pl(i.diff,"dia","dias")}`,i.diff<=3?"neg":""]}
@@ -621,7 +641,7 @@ function sorted(){return S.bills.map(b=>({b,i:inst(b)})).sort((x,y)=>x.i.paid-y.
 let calM=null,calSel=null; // mês mostrado (AAAA-MM) e dia tocado (AAAA-MM-DD); só visual
 // Vencimentos no mês `mk`: conta única pela data; de todo mês, do mês atual em diante (antes só se foi paga); as outras, só os meses adicionados.
 function calItems(mk){const cur=ym(new Date()),t=new Date();t.setHours(12,0,0,0);
-  return S.bills.map(b=>{const k=b.date?(b.date.startsWith(mk)?"once":null):(rep(b)&&mk>=cur||(b.ms||[]).includes(mk)||b.paid&&b.paid[mk])?mk:null;
+  return S.bills.map(b=>{const k=b.date?(b.date.startsWith(mk)?"once":null):(rep(b)&&mk>=firstM(b)||(b.ms||[]).includes(mk)||b.paid&&b.paid[mk])?mk:null;
     if(!k)return null;const due=dueOf(b,k);return {b,i:{key:k,due,paid:!!(b.paid&&b.paid[k]),diff:Math.round((due-t)/864e5)}}}).filter(Boolean).sort((x,y)=>x.i.due-y.i.due)}
 function calCard(){
   const mk=calM||ym(new Date()),[y,m]=mk.split("-").map(Number),first=new Date(y,m-1,1),nd=new Date(y,m,0).getDate(),items=calItems(mk),today=iso(new Date()),by={};
@@ -644,9 +664,9 @@ function bills(){
   // A pagar = só o que vence até este mês (a conta sem "todo mês" pode ter o próximo mês em aberto lá na frente).
   const cur=ym(new Date()),L=sorted(),open=newBill===null?!S.bills.length:newBill,pend=L.filter(x=>!x.i.paid&&(x.i.key==="once"||x.i.key<=cur)),tot=pend.reduce((a,{b,i})=>a+(amtOf(b,i.key)||estOf(b)),0),late=pend.filter(x=>x.i.diff<0).length;
   return billForm(open)+(L.length?`<div class="mres"><span><small>A pagar</small><b>${money(tot)}</b></span><span><small>${pl(pend.length,"pendente","pendentes")}</small><b class="${late?"neg":"pos"}">${late?pl(late,"atrasada","atrasadas"):"Em dia"}</b></span></div>`+calCard():"")+
-  L.map(({b,i})=>{const [t,c]=st(i),need=!i.paid&&b.var&&!(amtOf(b,i.key)>0);return `<div class="card chc"><div class="chh">${i.none?"":calT(i.due,c)}<span class="hand chtt" style="cursor:default">${esc(b.name)}</span></div>
+  L.map(({b,i})=>{const [t,c]=st(i),need=!i.paid&&b.var&&!(amtOf(b,i.key)>0);return `<div class="card chc"><div class="chh">${i.none?"":calT(i.due,c)}<span class="hand chtt" style="cursor:default">${esc(b.name)}</span><button class="x" data-a="editbill" data-id="${b.id}" aria-label="Editar ${esc(b.name)}">${ic("M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z",18)}</button><button class="x" data-a="delbill" data-id="${b.id}" aria-label="Excluir ${esc(b.name)}">${ic("M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",19)}</button></div>
   <div class="chs"><b>${i.none?"—":valTxt(b,i,1).replace(/^ · /,"")||"Sem valor"}</b><em class="${c}" style="margin-left:auto">${t}</em></div>
-  <small class="sub">${b.date?"Conta única":rep(b)?"Todo mês, dia "+b.day+(b.var?" · valor muda":""):"Vence dia "+b.day+" · "+pl(monthsOf(b).filter(k=>!b.paid[k]).length,"mês em aberto","meses em aberto")}</small>
+  <small class="sub">${b.date?"Conta única":rep(b)?"Todo mês, dia "+b.day+(firstM(b)>ym(new Date())?", a partir de "+firstM(b).slice(5)+"/"+firstM(b).slice(0,4):"")+(b.var?" · valor muda":""):"Vence dia "+b.day+" · "+pl(monthsOf(b).filter(k=>!b.paid[k]).length,"mês em aberto","meses em aberto")}</small>${i.none?"":(t=>t?`<small class="have">${t}</small>`:"")(utilTxt(dueRaw(b,i.key)))}
   <div class="bact">${i.none?`<button class="btn" data-a="addm" data-id="${b.id}">Adicionar mês</button>`:need?`<button class="btn" data-a="bill" data-id="${b.id}">Informar valor</button>`
     :`<button class="btn ${i.paid?"ghost":""}" data-a="payfut" data-id="${b.id}" data-k="${i.key}" data-paid="${i.paid}">${i.paid?"Desfazer pagamento":"Pagar"}</button>`}
   <button class="btn ghost bplus" data-a="bill" data-id="${b.id}" aria-label="Abrir ${esc(b.name)}: meses, valores e configurações">${ic("M12 5v14M5 12h14",22)}</button></div></div>`}).join("")+
@@ -657,10 +677,11 @@ function billForm(open){
   <div class="row" style="margin-top:10px"><div class="chips" style="width:100%;margin:0">${PRESETS.map(([n,v])=>`<button class="chip" onclick="preset('${n}',${v})">${n}</button>`).join("")}</div>
   <label style="min-width:100%">Nome<input id="bname" maxlength="80" placeholder="Cartão, boleto da Claro…"></label>
   <label>Valor (R$)<input id="bval" type="number" inputmode="decimal" min="0" step="0.01" placeholder="opcional"></label>
-  <label>Dia do vencimento<input id="bday" type="number" inputmode="numeric" min="1" max="31" placeholder="10"></label>
+  <label>Vencimento<input id="bday" type="date" oninput="$('#bdhint').textContent=isD(this.value)?utilTxt(new Date(this.value+'T12:00:00')):''"></label>
+  <small class="have" id="bdhint" style="width:100%;margin-top:0"></small>
   <label class="chk" style="min-width:100%"><input id="brep" type="checkbox"> Conta de todo mês (internet, aluguel, luz…)</label>
   <label class="chk" style="min-width:100%"><input id="bvar" type="checkbox"> Valor muda a cada mês (luz, água, cartão)</label>
-  <small class="have" style="width:100%">Sem "todo mês", a conta vale só para o próximo vencimento. Depois é só tocar no + da conta para adicionar mais meses.</small>
+  <small class="have" style="width:100%">Escolha a data do primeiro vencimento: com "todo mês" a conta se repete nesse dia nos meses seguintes. Sem "todo mês", vale só para essa data. Depois é só tocar no + da conta para adicionar mais meses.</small>
   <label class="chk" style="min-width:100%"><input id="bremchk" type="checkbox" onchange="$('#bremopts').hidden=!this.checked"> Lembretes</label>
   <div id="bremopts" hidden style="width:100%"><div class="opts">
     <label class="chk"><input id="bw" type="checkbox" checked> 1 semana antes</label>
@@ -673,12 +694,13 @@ function billForm(open){
   <small class="have">Ao marcar como paga, o valor entra em Gastos automaticamente.</small></details>`;
 }
 function addBill(){
-  const n=$("#bname").value.trim(),v=parseFloat($("#bval").value)||0,day=Math.round(+$("#bday").value),r=$("#brep").checked;
+  const n=$("#bname").value.trim(),v=parseFloat($("#bval").value)||0,dv=$("#bday").value,r=$("#brep").checked;
   if(!n){showNote("Dê um nome para a conta.");$("#bname").focus();return}
-  if(!(day>=1&&day<=31)){showNote("Informe o dia do vencimento (1 a 31).");$("#bday").focus();return}
+  if(!isD(dv)){showNote("Escolha a data do vencimento.");$("#bday").focus();return}
+  const day=+dv.slice(8),m0=dv.slice(0,7);
   const wantRem=$("#bremchk").checked,cd=Math.round(+$("#bc").value),rem=wantRem?{w:$("#bw").checked,d1:$("#bd1").checked,d0:$("#bd0").checked,c:cd>=1&&cd<=60?cd:0}:{w:false,d1:false,d0:false,c:0};
   if(wantRem)S.cfg=Object.assign(cfg(),{hour:+$("#bh").value});
-  S.bills.push({id:uid(),name:n,v,day,paid:{},var:$("#bvar").checked,amt:{},rem,...(r?{}:{rep:false,ms:[nextDue(day)]})});newBill=false;save();render();
+  S.bills.push({id:uid(),name:n,v,day,paid:{},var:$("#bvar").checked,amt:{},rem,...(r?(m0>ym(new Date())?{from:m0}:{}):{rep:false,ms:[m0]})});newBill=false;save();render();
   if(wantRem&&daysFor(rem).length)ensureRem();
 }
 /* ---------- Contas fixas, valor variável e lembretes ---------- */
@@ -727,10 +749,10 @@ function drawBill(){
   <details class="rem"${openMonths===b.id?" open":""} ontoggle="openMonths=this.open?'${b.id}':null"><summary>Configurar conta</summary><div class="row bcfg">
   <label style="min-width:100%">Nome<input id="ebn" maxlength="80" value="${esc(b.name)}"></label>
   <label>Valor fixo (R$)<input id="ebv" type="number" inputmode="decimal" min="0" step="0.01" value="${b.v||""}" placeholder="opcional"></label>
-  ${b.date?`<label>Data<input id="ebdt" type="date" value="${b.date}"></label>`:""}
-  <label>Dia do vencimento<input id="ebd" type="number" inputmode="numeric" min="1" max="31" value="${b.day||""}" placeholder="${b.date?"para virar mensal":""}"></label>
+  <label>${b.date?"Data":"Próximo vencimento"}<input id="ebdt" type="date" value="${iso(b.date?dueRaw(b,"once"):dueRaw(b,inst(b).key||firstM(b)))}" oninput="$('#ebhint').textContent=isD(this.value)?utilTxt(new Date(this.value+'T12:00:00')):''"></label>
+  <small class="have" id="ebhint" style="width:100%;margin-top:0"></small>
   <label class="chk" style="min-width:100%"><input id="ebrep" type="checkbox" ${rep(b)?"checked":""}> Conta de todo mês (internet, aluguel, luz…)</label>
-  ${b.date?'<small class="have" style="width:100%">Preencha o dia do vencimento para transformar esta conta única em conta por mês.</small>':""}
+  ${b.date?'<small class="have" style="width:100%">Marque "todo mês" para a conta única passar a se repetir nesse dia.</small>':""}
   <label class="chk" style="min-width:100%"><input id="ebvar" type="checkbox" ${b.var?"checked":""}> Valor muda a cada mês (luz, água, cartão)</label>
   <button class="btn" style="width:100%" onclick="saveBill()">Salvar</button></div></details>
   ${billRem(b)}
@@ -740,17 +762,17 @@ function drawBill(){
 }
 function saveBill(){
   const b=S.bills.find(x=>x.id===bsh);if(!b)return closeBill();
-  const n=$("#ebn").value.trim(),day=Math.round(+$("#ebd")?.value),date=$("#ebdt")?.value;
+  const n=$("#ebn").value.trim(),dv=$("#ebdt").value,r=$("#ebrep").checked;
   if(!n){showNote("Dê um nome para a conta.");return}
-  const okDay=day>=1&&day<=31;
-  if(!okDay&&!(b.date&&isD(date))){showNote("Informe o dia do vencimento (1 a 31).");return}
+  if(!isD(dv)){showNote("Escolha a data do vencimento.");return}
+  const day=+dv.slice(8),m0=dv.slice(0,7),wasRep=rep(b);
   snap();b.name=str(n);b.v=Math.max(0,parseFloat($("#ebv").value)||0);b.var=$("#ebvar").checked;
-  if(!okDay)b.date=date;else{const r=$("#ebrep").checked,c=ym(new Date());
-    // Conta única que virou mensal sem "todo mês": começa no próximo vencimento.
-    if(b.date&&!r)b.ms=[...(b.ms||[]),nextDue(day)];
-    // Deixou de ser de todo mês: o mês atual continua na lista, se ainda não foi pago.
-    else if(!r&&rep(b))b.ms=[...(b.ms||[]),...(b.paid[c]?[]:[c])];
-    delete b.date;b.day=day;if(r)delete b.rep;else b.rep=false}
+  // Todo mês: repete no dia escolhido a partir do mês escolhido.
+  if(r){delete b.date;delete b.rep;b.day=day;if(m0>ym(new Date()))b.from=m0;else delete b.from}
+  // Conta única continua única, só muda a data.
+  else if(b.date)b.date=dv;
+  // Mês a mês: o mês escolhido entra na lista (e o atual continua, se era de todo mês e não foi pago).
+  else{const c=ym(new Date());b.day=day;b.rep=false;delete b.from;b.ms=[...new Set([...(b.ms||[]),...(wasRep&&!b.paid[c]?[c]:[]),m0])]}
   openMonths=null;save();render();showUndo("Conta atualizada");
 }
 // Valor de um mês: grava ao sair do campo. A tela só redesenha depois, para não engolir o toque no "Pagar" ao lado.
@@ -763,7 +785,7 @@ const cfg=()=>Object.assign({rem:false,hour:9},S.cfg);
 const LN=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;
 const hid=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)%2147483000+1};
 // Vencimento `off` meses à frente, para os lembretes (na conta que não é de todo mês, só os meses adicionados).
-function occ(b,off){const k=b.date?(off?null:"once"):addM(ym(new Date()),off);if(!k||!rep(b)&&!monthsOf(b).includes(k))return null;
+function occ(b,off){const k=b.date?(off?null:"once"):addM(ym(new Date()),off);if(!k||!rep(b)&&!monthsOf(b).includes(k)||rep(b)&&k<firstM(b))return null;
   return {key:k,due:dueOf(b,k),paid:!!(b.paid&&b.paid[k])}}
 async function syncRem(){
   const ln=LN();if(!ln||!cfg().rem)return;
@@ -1116,6 +1138,8 @@ function pairPC(){
 function syncCard(){
   const when=t=>t?new Date(t).toLocaleString("pt-BR"):"nunca";
   const p=cfg().pc||{};
+  // Site em HTTPS (versão iPhone) não pode chamar o PC em http:// na rede local: o navegador bloqueia.
+  if(!window.Capacitor&&location.protocol==="https:")return `<div class="card"><b>Sincronizar com o PC</b><p style="color:var(--mut);margin:6px 0">Nesta versão de site (iPhone) a sincronização com o PC não funciona. Para levar os dados entre aparelhos, use Exportar e Importar logo abaixo.</p></div>`;
   return `<div class="card"><b>Sincronizar com o PC</b><p style="color:var(--mut);margin:6px 0">Abra o programa Minhas Finanças no computador (mesmo Wi-Fi) e digite o endereço e o código que aparecem lá. Depois disso, sincroniza sozinho.</p>
   <div class="row"><label>Endereço do PC<input id="paddr" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" oninput="this.value=this.value.replace(/,/g,'.')" placeholder="192.168.0.10" value="${esc(p.addr||"")}"></label><label>Código<input id="pcode" autocapitalize="characters" autocomplete="off" placeholder="ABCD2345" value="${esc(p.code||"")}"></label>
   <button class="btn" style="width:100%" onclick="pairPC()">${p.addr?"Sincronizar agora":"Conectar ao PC"}</button></div>
