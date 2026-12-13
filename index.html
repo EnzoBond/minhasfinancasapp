@@ -1154,6 +1154,8 @@ function boot(raw){
   syncNow();setInterval(()=>{if(!document.hidden)syncNow()},30000);
 }
 {let r=null;try{r=localStorage.getItem(KEY)}catch(e){}boot(r)}
+// Versão de site: guarda o app para abrir sem internet (no APK o Capacitor já tem os arquivos).
+if("serviceWorker" in navigator&&!window.Capacitor)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
