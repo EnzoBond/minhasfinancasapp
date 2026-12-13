@@ -257,6 +257,8 @@ label.chk input[type=checkbox]{flex:none;width:22px;height:22px;min-height:0;pad
 .adv{width:100%}.adv>summary{justify-content:flex-start;color:var(--mut);font-size:14px}
 .newch .row>label{min-width:calc(50% - 4px)}
 .rem{margin-top:8px}.rem>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mut);font-size:14px}
+.rem>summary::after{content:"";flex:none;margin:0 6px 0 auto;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s var(--ease)}
+.rem[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
 /* Saldo */
 .hero2{position:relative;overflow:hidden;border-radius:28px;padding:22px 22px 18px;margin-bottom:14px;border:1px solid color-mix(in srgb,var(--sky) 26%,var(--line));background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--sky) 20%,transparent),transparent 60%),var(--card);box-shadow:var(--shadow)}
 .hero2>small{color:var(--mut);font-size:14px}
@@ -325,8 +327,7 @@ label.chk input[type=checkbox]{flex:none;width:22px;height:22px;min-height:0;pad
 .gtop .chs b{font-size:24px}
 .chc .rem{border-top:1px solid var(--line);margin-top:10px}
 .chc .rem>summary{margin:0;min-height:46px}
-.chc .rem>summary::after{content:"▾";margin-left:auto;font-size:12px}
-.chc .rem[open]>summary{color:var(--ink)}.chc .rem[open]>summary::after{content:"▴"}
+.rem[open]>summary{color:var(--ink)}
 .chc details.bulk{border-top:0;margin-top:0}
 .chc details.bulk>summary{justify-content:space-between;min-height:48px;margin-top:12px;padding:0 14px;border:1px dashed var(--field);border-radius:14px;color:var(--ink);font-weight:600;font-size:15px}
 .chc details.bulk>summary::after{content:none}
