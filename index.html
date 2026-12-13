@@ -143,8 +143,6 @@ body::after{opacity:.7;background:
 :root[data-theme="donda"]{--bg:#000000;--card:#050505;--ink:#ffffff;--mut:#a3a3a3;--line:color-mix(in srgb,#ffffff 14%,#050505);--field:color-mix(in srgb,#ffffff 42%,#050505);--acc:#ffffff;--on:#000000;--hl:#ffffff;--sky:#bbbbbb;--ok:#8fdc8f;--bad:#ff8a80;--glow:none;--star:#ffffff;}
 :root[data-theme="donda"] body::before,:root[data-theme="donda"] body::after{display:none}
 :root[data-theme="donda"]{--r:4px;--line:#2a2a2a}:root[data-theme="donda"] h1{text-transform:uppercase;letter-spacing:.06em}:root[data-theme="donda"] .hero2{border-radius:4px}
-:root[data-theme="donda2"]{--bg:#12060a;--card:#1d0a0c;--ink:#fff0e6;--mut:#c8a69a;--line:color-mix(in srgb,#fff0e6 14%,#1d0a0c);--field:color-mix(in srgb,#fff0e6 42%,#1d0a0c);--acc:#ff5a1f;--on:#12060a;--hl:#ffb14a;--sky:#ff8a3d;--ok:#8fdc8f;--bad:#ff8a80;--glow:none;--star:#fff0e6;}
-:root[data-theme="donda2"]{--star:#ff7a2e;--glow:radial-gradient(130% 60% at 50% 110%,color-mix(in srgb,#ff5a1f 40%,transparent),transparent 60%)}:root[data-theme="donda2"] body::after{display:block;animation:embers 12s linear infinite;opacity:.8}
 :root[data-theme="nostalgia"]{--bg:#0f1f14;--card:#16291b;--ink:#f1f5ec;--mut:#a9bba8;--line:color-mix(in srgb,#f1f5ec 14%,#16291b);--field:color-mix(in srgb,#f1f5ec 42%,#16291b);--acc:#f27a1a;--on:#0f1f14;--hl:#f6a04d;--sky:#8fbf6a;--ok:#8fdc8f;--bad:#ff8a80;--glow:none;--star:#f1f5ec;}
 :root[data-theme="nostalgia"] body::before,:root[data-theme="nostalgia"] body::after{display:none}
 :root[data-theme="nostalgia"]{--glow:radial-gradient(700px 480px at 100% 0%,color-mix(in srgb,#8fbf6a 20%,transparent),transparent 60%),radial-gradient(500px 360px at 0% 100%,color-mix(in srgb,#f27a1a 16%,transparent),transparent 60%)}
@@ -157,7 +155,7 @@ body::after{opacity:.7;background:
 /* Blonde (capa "blond"): moldura branco-gelo, título preto em minúsculas, a foto no meio com azulejo cinza-esverdeado, o cabelo verde-limão como sinal, pele marrom no gráfico e o código de barras */
 :root[data-theme="blonde"]{--bg:#ecece9;--card:#fafaf8;--ink:#111;--mut:#55585a;--line:#dcdcd8;--field:#8d9190;--acc:#86c440;--on:#111;--hl:#111;--sky:#7a5038;--ok:#1f6f3a;--bad:#b42318;--star:transparent;--glow:none;
   --amber:#a8650a;--violet:#6a4fd0;--pink:#b8326f;--teal:#0f7a64;--sand:#7d6a43;--grey:#5f646b;--tint:14%;color-scheme:light;--shadow:0 1px 2px rgba(0,0,0,.06),0 10px 24px -16px rgba(0,0,0,.3)}
-:root[data-theme="blonde"] body::before{inset:calc(92px + env(safe-area-inset-top,0px)) 18px 0;opacity:1;background:linear-gradient(rgba(255,255,255,.35) 1.5px,transparent 1.5px) 0 0/44px 44px,linear-gradient(90deg,rgba(255,255,255,.35) 1.5px,transparent 1.5px) 0 0/44px 44px,linear-gradient(180deg,#a7b0a9,#8d978f 60%,#6f7a72)}
+:root[data-theme="blonde"] body::before{inset:calc(92px + env(safe-area-inset-top,0px)) 18px 0;opacity:1;background:linear-gradient(rgba(255,255,255,.6) 1.5px,transparent 1.5px) 0 0/44px 44px,linear-gradient(90deg,rgba(255,255,255,.6) 1.5px,transparent 1.5px) 0 0/44px 44px,linear-gradient(180deg,#d3d9d4,#c6cec8 60%,#bcc5be)}
 :root[data-theme="blonde"] body::after{display:none}
 :root[data-theme="blonde"] h1{text-transform:lowercase;font-weight:800;letter-spacing:-.055em}:root[data-theme="blonde"] h1 em{color:var(--ink)}
 :root[data-theme="blonde"] .hero2{border-color:var(--line)}
@@ -990,11 +988,10 @@ const THEMES=[["dark","Céu","Noite estrelada e lavanda","Do app",["#090b17","#1
   ["yandhi", "Yandhi", "O MiniDisc furta-cor rosa e a fita lilás", "Kanye West", ["#f3edf2", "#f2c6e6", "#cdb7f0", "#c99ce6"]],
   ["jik", "Jesus Is King", "Disco azul-royal no escuro", "Kanye West", ["#070b1f", "#2f55ff", "#8fa6ff", "#c9a24a"]],
   ["donda", "Donda", "Preto absoluto, sem enfeite", "Kanye West", ["#000", "#050505", "#3a3a3a", "#fff"]],
-  ["donda2", "Donda 2", "A casa em chamas na noite", "Kanye West", ["#12060a", "#ff5a1f", "#ffb14a", "#3a1414"]],
   ["nostalgia", "nostalgia, ULTRA.", "O carro laranja no meio do mato", "Frank Ocean", ["#0f1f14", "#3e6b35", "#f27a1a", "#f6a04d"]],
   ["orange", "channel ORANGE", "O quadrado laranja chapado", "Frank Ocean", ["#f7931e", "#fba94d", "#1a1205", "#fff"]],
   ["endless", "Endless", "Preto e branco granulado, como o filme", "Frank Ocean", ["#111", "#4a4a4a", "#d8d8d8", "#fff"]],
-  ["blonde", "Blonde", "A capa blond: moldura clara, azulejo e o cabelo verde", "Frank Ocean", ["#ecece9", "#8d978f", "#86c440", "#7a5038"]],
+  ["blonde", "Blonde", "A capa blond: moldura clara, azulejo e o cabelo verde", "Frank Ocean", ["#ecece9", "#c6cec8", "#86c440", "#7a5038"]],
   ["chanel", "Chanel", "Os dois lados: preto e branco", "Frank Ocean", ["#0c0c0c", "#f5f5f5", "#0c0c0c", "#f5f5f5"]],
   ["provider", "Provider", "Degradê azul, lilás, rosa e pêssego da capa", "Frank Ocean", ["#1d7fe6", "#9a6fd6", "#f07c7c", "#f59a5c"]],
   ["lens", "Lens", "Silhueta preta, céu azul e campo de flores", "Frank Ocean", ["#3d9be9", "#0b0b0b", "#ffd21f", "#3f8f2a"]]];
