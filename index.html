@@ -272,7 +272,7 @@ details.anim[open]>summary~*{animation:drop .24s var(--ease) both}
 .spark .ln{fill:none;stroke:var(--sky);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .spark .area{fill:color-mix(in srgb,var(--sky) 13%,transparent)}
 .flow{margin:0 0 14px}
-.meter{position:relative;height:12px;border-radius:99px;overflow:hidden;background:var(--ok)}
+.meter{position:relative;height:12px;border-radius:99px;overflow:hidden;background:var(--ok)}.meter.off{background:color-mix(in srgb,var(--ink) 12%,transparent)}
 .meter i{display:block;height:100%;width:var(--w);background:var(--bad)}
 .meter::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),var(--card) calc(10% - 2px) 10%)}
 .flow small{display:block;margin-top:8px;color:var(--mut);font-size:13px}.flow small b{color:var(--ink)}
@@ -366,9 +366,9 @@ nav button.on{background:var(--acc);color:var(--on)}
 body.noscroll{overflow:hidden}
 /* Calendário de contas */
 .calnav{display:flex;margin-right:-8px}
-.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0 10px}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 0;margin:8px -8px 10px}
 .calg .wd{font-size:12px;font-weight:600;color:var(--mut);text-align:center;padding:2px 0}
-.cd{min-height:46px;padding:0;border:0;border-radius:12px;background:transparent;color:var(--mut);font:inherit;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;font-variant-numeric:tabular-nums;transition:background-color .15s}
+.cd{min-height:46px;padding:0;border:2px solid transparent;background-clip:padding-box;border-radius:12px;background:transparent;color:var(--mut);font:inherit;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;font-variant-numeric:tabular-nums;transition:background-color .15s}
 .cd.has{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);font-weight:700}
 .cd.today{box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink)}
 .cd.sel{background:var(--acc);color:var(--on)}
@@ -490,7 +490,8 @@ function tx(){
 // Lista já ordenada por data → grupos de um dia cada.
 const days=l=>l.reduce((g,t)=>{const z=g[g.length-1];if(z&&z.d===t.d)z.l.push(t);else g.push({d:t.d,l:[t]});return g},[]);
 function dayLbl(d){const t=new Date();if(d===iso(t))return"Hoje";t.setDate(t.getDate()-1);if(d===iso(t))return"Ontem";
-  const s=new Date(d+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"");return s.charAt(0).toUpperCase()+s.slice(1)}
+  // Ano só quando não é o atual ("Sáb, 10 de jan de 2026").
+  const s=new Date(d+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"short",day:"numeric",month:"short",...(d.slice(0,4)!==String(t.getFullYear())?{year:"numeric"}:{})}).replace(/\./g,"");return s.charAt(0).toUpperCase()+s.slice(1)}
 function setTType(v){
   $("#ttype").value=v;$("#tdesp").classList.toggle("on",v<0);$("#trec").classList.toggle("on",v>0);
   const sel=$("#tcat"),cur=sel.value,list=v>0?CATS:CATS.filter(c=>c!=="Salário");
@@ -542,7 +543,7 @@ function ch(){
   <small id="cpv" class="have"></small></details>`+
   (S.ch.length?S.ch.map(c=>{
     const n=c.n,tot=ctot(c),sv=chSaved(c),p=Math.min(100,sv/tot*100),op=isOpen(c),only=!!chOnly[c.id],left=Math.max(0,tot-sv);
-    const cells=Array.from({length:n},(_,i)=>i+1).filter(k=>!only||!c.done.includes(k)).map(k=>{const t=String(bv(c,k));return `<button class="cell ${c.done.includes(k)?"d":""} ${t.length>4?"sm":""}" data-a="cell" data-id="${c.id}" data-n="${k}" aria-pressed="${c.done.includes(k)}" aria-label="Depósito de ${money(k*c.step)}">${t}</button>`}).join("");
+    const cells=Array.from({length:n},(_,i)=>i+1).filter(k=>!only||!c.done.includes(k)).map(k=>{const t=numBR(bv(c,k));return `<button class="cell ${c.done.includes(k)?"d":""} ${t.length>4?"sm":""}" data-a="cell" data-id="${c.id}" data-n="${k}" aria-pressed="${c.done.includes(k)}" aria-label="Depósito de ${money(k*c.step)}">${t}</button>`}).join("");
     return `<div class="card chc"><div class="chh"><button class="chtt" data-a="togch" data-id="${c.id}" aria-expanded="${op}"><span class="hand">${esc(c.name)}</span><span class="chev ${op?"up":""}">${ic("m6 9 6 6 6-6",18)}</span></button><button class="x" data-a="editch" data-id="${c.id}" aria-label="Editar desafio">${ic("M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z",18)}</button><button class="x" data-a="delch" data-id="${c.id}" aria-label="Excluir desafio">×</button></div>
     <div class="chs"><b>${money(sv)}</b><span>de ${money(tot)}</span><em>${p.toFixed(0)}%</em></div>
     <div class="bar"><i style="width:${p}%"></i></div>
@@ -658,12 +659,12 @@ function calCard(){
   let cells="DSTQQSS".split("").map(w=>`<span class="wd" aria-hidden="true">${w}</span>`).join("")+"<span></span>".repeat(first.getDay());
   for(let d=1;d<=nd;d++){const L=by[d]||[],k=mk+"-"+String(d).padStart(2,"0");
     cells+=`<button class="cd${L.length?" has":""}${k===today?" today":""}${k===calSel?" sel":""}" onclick="calSel=calSel==='${k}'?null:'${k}';render()" aria-pressed="${k===calSel}" aria-label="Dia ${d}: ${L.length?pl(L.length,"conta","contas"):"nenhuma conta"}">${d}<span class="dots">${L.slice(0,3).map(x=>`<i style="--h:var(${col(x)})"></i>`).join("")}</span></button>`}
-  const sel=calSel&&calSel.startsWith(mk)?by[+calSel.slice(8)]||[]:null,list=sel||items;
+  const sel=calSel&&calSel.startsWith(mk)?by[+calSel.slice(8)]||[]:null;
   return `<div class="card"><div class="head"><b class="h2">${first.toLocaleDateString("pt-BR",{month:"long",year:"numeric"}).replace(/^./,c=>c.toUpperCase())}</b><span class="calnav"><button class="x" onclick="calNav(-1)" aria-label="Mês anterior">${ic("m15 6-6 6 6 6")}</button><button class="x" onclick="calNav(1)" aria-label="Próximo mês">${ic("m9 6 6 6-6 6")}</button></span></div>
   <div class="calg">${cells}</div>
   <div class="calleg"><span><i style="--h:var(--sky)"></i>A vencer</span><span><i style="--h:var(--bad)"></i>Atrasada ou em até 3 dias</span><span><i style="--h:var(--ok)"></i>Paga</span></div>
-  <small class="sub">${sel?"Dia "+(+calSel.slice(8)):"Todas do mês"} · toque numa conta para abrir</small>
-  ${list.length?list.map(({b,i})=>{const [t,c]=st(i);return `<button class="tx calrow" data-a="bill" data-id="${b.id}">${calT(i.due,c)}<span class="txl"><span class="txn">${esc(b.name)}</span><small>${valTxt(b,i,0).replace(/ · $/,"")||"Sem valor"}</small></span><b class="${c} stt">${t}</b></button>`}).join(""):`<div class="empty">${sel?"Nenhuma conta neste dia.":"Nenhuma conta neste mês."}</div>`}</div>`;
+  <small class="sub">${sel?"Dia "+(+calSel.slice(8))+" · toque numa conta para abrir":"Toque num dia para ver as contas dele."}</small>
+  ${!sel?"":sel.length?sel.map(({b,i})=>{const [t,c]=st(i);return `<button class="tx calrow" data-a="bill" data-id="${b.id}">${calT(i.due,c)}<span class="txl"><span class="txn">${esc(b.name)}</span><small>${valTxt(b,i,0).replace(/ · $/,"")||"Sem valor"}</small></span><b class="${c} stt">${t}</b></button>`}).join(""):`<div class="empty">Nenhuma conta neste dia.</div>`}</div>`;
 }
 function calNav(n){calM=addM(calM||ym(new Date()),n);calSel=null;render()}
 function setCalHome(v){S.cfg=Object.assign(cfg(),{calHome:v});save(false);render()}
@@ -671,18 +672,18 @@ let newBill=null;
 function bills(){
   // A pagar = só o que vence até este mês (a conta sem "todo mês" pode ter o próximo mês em aberto lá na frente).
   const cur=ym(new Date()),L=sorted(),open=newBill===null?!S.bills.length:newBill,pend=L.filter(x=>!x.i.paid&&(x.i.key==="once"||x.i.key<=cur)),tot=pend.reduce((a,{b,i})=>a+(amtOf(b,i.key)||estOf(b)),0),late=pend.filter(x=>x.i.diff<0).length;
-  return billForm(open)+(L.length?`<div class="mres"><span><small>A pagar</small><b>${money(tot)}</b></span><span><small>${pl(pend.length,"pendente","pendentes")}</small><b class="${late?"neg":"pos"}">${late?pl(late,"atrasada","atrasadas"):"Em dia"}</b></span></div>`+calCard():"")+
+  return billForm(open)+(L.length?`<div class="mres"><span><small>A pagar</small><b>${money(tot)}</b></span><span><small>${pl(pend.length,"pendente","pendentes")}</small><b class="${late?"neg":"pos"}">${late?pl(late,"atrasada","atrasadas"):"Em dia"}</b></span></div>`:"")+
   L.map(({b,i})=>{const [t,c]=st(i),need=!i.paid&&b.var&&!(amtOf(b,i.key)>0);return `<div class="card chc"><div class="chh">${i.none?"":calT(i.due,c)}<span class="hand chtt" style="cursor:default">${esc(b.name)}</span><button class="x" data-a="editbill" data-id="${b.id}" aria-label="Editar ${esc(b.name)}">${ic("M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z",18)}</button><button class="x" data-a="delbill" data-id="${b.id}" aria-label="Excluir ${esc(b.name)}">${ic("M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",19)}</button></div>
   <div class="chs"><b>${i.none?"—":valTxt(b,i,1).replace(/^ · /,"")||"Sem valor"}</b><em class="${c}" style="margin-left:auto">${t}</em></div>
   <small class="sub">${b.date?"Conta única":rep(b)?"Todo mês, dia "+b.day+(firstM(b)>ym(new Date())?", a partir de "+firstM(b).slice(5)+"/"+firstM(b).slice(0,4):"")+(b.var?" · valor muda":""):"Vence dia "+b.day+" · "+pl(monthsOf(b).filter(k=>!b.paid[k]).length,"mês em aberto","meses em aberto")}</small>${i.none?"":(t=>t?`<small class="have">${t}</small>`:"")(utilTxt(dueRaw(b,i.key)))}
   <div class="bact">${i.none?`<button class="btn" data-a="addm" data-id="${b.id}">Adicionar mês</button>`:need?`<button class="btn" data-a="bill" data-id="${b.id}">Informar valor</button>`
     :`<button class="btn ${i.paid?"ghost":""}" data-a="payfut" data-id="${b.id}" data-k="${i.key}" data-paid="${i.paid}">${i.paid?"Desfazer pagamento":"Pagar"}</button>`}
   <button class="btn ghost bplus" data-a="bill" data-id="${b.id}" aria-label="Abrir ${esc(b.name)}: meses, valores e configurações">${ic("M12 5v14M5 12h14",22)}</button></div></div>`}).join("")+
-  (L.length?"":'<div class="empty">Nenhuma conta cadastrada.</div>');
+  (L.length?calCard():'<div class="empty">Nenhuma conta cadastrada.</div>');
 }
 function billForm(open){
   return `<details class="card newch" ${open?"open":""} ontoggle="newBill=this.open"><summary><b class="h2">Nova conta</b><span class="chev">${ic("m6 9 6 6 6-6",18)}</span></summary>
-  <div class="row" style="margin-top:10px"><div class="chips" style="width:100%;margin:0">${PRESETS.map(([n,v])=>`<button class="chip" onclick="preset('${n}',${v})">${n}</button>`).join("")}</div>
+  <div class="row" style="margin-top:10px"><div class="chips" style="width:100%;margin:0;flex-wrap:wrap">${PRESETS.map(([n,v])=>`<button class="chip" onclick="preset('${n}',${v})">${n}</button>`).join("")}</div>
   <label style="min-width:100%">Nome<input id="bname" maxlength="80" placeholder="Cartão, boleto da Claro…"></label>
   <label>Valor (R$)<input id="bval" type="number" inputmode="decimal" min="0" step="0.01" placeholder="opcional"></label>
   <label>Vencimento<input id="bday" type="date" oninput="$('#bdhint').textContent=isD(this.value)?utilTxt(new Date(this.value+'T12:00:00')):''"></label>
@@ -860,7 +861,7 @@ function home2(){
   const gt=S.goals.reduce((s,g)=>s+g.target,0)+S.ch.reduce((s,c)=>s+ctot(c),0),gp=gt>0?Math.min(100,gs/gt*100):0;
   const sp=inc>0?out/inc*100:0;
   return `<section class="hero2"><small><i class="hi">${g},</i> seu saldo atual</small><div class="big ${bal<0?"neg":""}" data-v="${bal}">${money(bal)}</div>${spark()}
-  <div class="flow"><div class="meter"><i style="--w:${inc>0?Math.min(100,sp):out>0?100:0}%"></i></div>
+  <div class="flow"><div class="meter${inc||out?"":" off"}"><i style="--w:${inc>0?Math.min(100,sp):out>0?100:0}%"></i></div>
   <small>${inc>0?`Você gastou <b>${sp.toFixed(0)}%</b> do que entrou este mês`:out>0?"Despesas sem receita lançada este mês":"Nada lançado este mês"}</small></div><div class="pills"><div class="pill"><span class="lbl"><i class="pos">${ic("M7 17 17 7M8 7h9v9",16)}</i> Receitas</span><b class="pos">${money(inc)}</b></div>
   <div class="pill"><span class="lbl"><i class="neg">${ic("M7 7l10 10M17 8v9H8",16)}</i> Despesas</span><b class="neg">${money(out)}</b></div></div></section>
   <button class="row2" data-t="goals"><span class="rg">${ring(gp,52)}<b>${gp.toFixed(0)}%</b></span><span class="grow"><small>Guardado em metas e desafios</small><b>${money(gs)}</b></span><span class="chev">${ic("m9 6 6 6-6 6")}</span></button>
@@ -883,6 +884,8 @@ function spark(){
 /* ---------- Desafios: total guardado e dinheiro que você já tem ---------- */
 /* Valor de cada caixinha em centavos exatos; o total do desafio é a soma delas. */
 const bv=(c,k)=>Math.round(k*c.step*100)/100;
+// Valor da caixinha como se escreve no Brasil: 10 · 2,50 · 1.250 (sem "R$" para caber no quadradinho).
+const numBR=v=>v.toLocaleString("pt-BR",Number.isInteger(v)?{}:{minimumFractionDigits:2,maximumFractionDigits:2});
 const totN=(n,st)=>{let t=0;for(let k=1;k<=n;k++)t+=Math.round(k*st*100);return t/100};
 const ctot=c=>totN(c.n,c.step);
 const niceStep=r=>{r-=1e-9;return r>=5?Math.ceil(r):r>=1?Math.ceil(r*2)/2:Math.ceil(r*10)/10};
@@ -920,7 +923,7 @@ function bulkUI(c){
 function bulkPv(id){
   const c=S.ch.find(x=>x.id===id),e=$("#bp"+id);if(!c||!e)return;
   const v=parseFloat($("#bk"+id).value);if(!(v>0)){e.textContent="";return}
-  const r=bulkPick(c,v,$("#bm"+id).value),vals=r.boxes.map(k=>bv(c,k));
+  const r=bulkPick(c,v,$("#bm"+id).value),vals=r.boxes.map(k=>numBR(bv(c,k)));
   e.textContent=r.boxes.length?`Vai marcar ${pl(r.boxes.length,"caixinha","caixinhas")}: ${vals.slice(0,12).join(" + ")}${vals.length>12?" + …":""} = ${money(r.sum)}`+(r.left>0?` · sobram ${money(r.left)} como saldo avulso`:""):`Nenhuma caixinha completa com esse valor. ${money(r.left)} ficam como saldo avulso.`;
 }
 function bulkDep(id){
@@ -1047,7 +1050,7 @@ function themeCard(){const t=THEMES.find(x=>x[0]===theme());
   <label class="chk" style="margin-top:12px"><input type="checkbox" ${cfg().calHome?"checked":""} onchange="setCalHome(this.checked)"> Mostrar o calendário de contas no Início</label></div>`}
 function bk(){
   return `${themeCard()}${syncCard()}<div class="card"><b>Exportar</b><p style="color:var(--mut);margin:6px 0">Gera um arquivo JSON com todos os seus dados. Pode ser lido por outros apps.</p>
-  <details class="rem"><summary>Ver conteúdo do backup</summary><textarea id="bj" readonly>${esc(exportData())}</textarea></details>
+  <details class="rem"><summary>Ver conteúdo do backup</summary><textarea id="bj" readonly aria-label="Conteúdo do backup">${esc(exportData())}</textarea></details>
   <div class="acts" style="margin-top:10px"><button class="btn" onclick="shareJ()">Compartilhar</button><button class="btn ghost" onclick="downJ()">Baixar .json</button><button class="btn ghost" onclick="copyJ()">Copiar texto</button></div></div>
   <div class="card"><b>Importar</b><p style="color:var(--mut);margin:6px 0">Escolha o arquivo de backup (.json) salvo no seu celular.</p>
   <input id="impf" type="file" hidden onchange="readF(this)">
@@ -1055,7 +1058,7 @@ function bk(){
   <div id="impinfo" style="margin-top:8px;color:var(--mut);font-size:14px"></div>
   
   <div class="acts" style="margin-top:10px"><button class="btn" onclick="imp(false)">Mesclar com meus dados</button><button class="btn ghost" onclick="if(confirm('Substituir todos os seus dados pelo backup? Se o celular estiver conectado ao PC, o que for apagado aqui também será apagado no PC.'))imp(true)">Substituir tudo</button></div>
-  <details style="margin-top:12px"><summary style="cursor:pointer;color:var(--mut);min-height:40px">Ou colar o texto do backup</summary><textarea id="imp" placeholder="Cole o JSON aqui" style="margin-top:8px"></textarea></details></div>
+  <details style="margin-top:12px"><summary style="cursor:pointer;color:var(--mut);min-height:44px">Ou colar o texto do backup</summary><textarea id="imp" placeholder="Cole o JSON aqui" aria-label="Cole o backup aqui" style="margin-top:8px"></textarea></details></div>
   <div id="msg" role="status">${msg}</div>`;
 }
 const say=m=>{msg=m;const e=$("#msg");if(e)e.textContent=m};
