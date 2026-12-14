@@ -347,7 +347,7 @@ details.anim[open]>summary~*{animation:drop .24s var(--ease) both}
 .cell.d::after{content:"";position:absolute;left:20%;right:20%;top:50%;height:2px;border-radius:2px;background:var(--on);transform:rotate(-12deg);opacity:.5}
 .bact{display:flex;gap:8px;margin-top:14px}.bact .btn:first-child{flex:1}
 .bplus{flex:none;width:48px;padding:0;display:grid;place-items:center;border-radius:50%}
-.mlist{margin-top:10px}.mrow small.neg{color:var(--bad)}
+.mlist{margin-top:10px}.mgrp{display:block;margin:10px 0 2px;font-size:12px;font-weight:600;color:var(--mut)}.mths .tx:first-of-type{border-top:0}.mrow small.neg{color:var(--bad)}
 .mrow.cur{margin:0 -8px;padding:10px 8px;border-radius:12px;border-top-color:transparent;background:color-mix(in srgb,var(--ink) 7%,transparent)}
 @media (max-width:380px){.chs b{font-size:23px}.newch .row>label{min-width:100%}}
 /* Navegação flutuante */
@@ -457,14 +457,15 @@ document.addEventListener("click",e=>{
   if(act==="bill"){openBill(id);return}
   if(act==="editbill"){openMonths=id;openBill(id);$("#sheet details.rem[open]")?.scrollIntoView({block:"start"});return}
   if(act==="delm"){const b=S.bills.find(x=>x.id===id),k=a.dataset.k;if(b&&!(b.paid&&b.paid[k])){b.ms=(b.ms||[]).filter(x=>x!==k);if(b.amt)delete b.amt[k]}}
-  if(act==="addm"){const b=S.bills.find(x=>x.id===id);if(b&&!b.date){const L=monthsOf(b);b.ms=[...(b.ms||[]),a.dataset.dir==="-1"?addM(L.length?L[0]:nextDue(b.day),-1):L.length?addM(L[L.length-1],1):nextDue(b.day)];if(bsh!==id)openBill(id)}}
+  if(act==="addm"){const b=S.bills.find(x=>x.id===id);if(b&&!b.date){const L=monthsOf(b),k=a.dataset.dir==="-1"?addM(L.length?L[0]:nextDue(b.day),-1):L.length?addM(L[L.length-1],1):nextDue(b.day);b.ms=[...(b.ms||[]),k];
+    if(bsh!==id){cardM[id]=true;showNote(`${k.slice(5)}/${k.slice(0,4)} adicionado em ${esc(b.name)}`)}}}
   if(act==="togch"){chOpen[id]=!isOpen(S.ch.find(x=>x.id===id));render();return} // só visual: não grava nem sincroniza
   // Se a sincronização mudou o item enquanto a tela estava parada, mostra o estado novo em vez de fazer o contrário.
   if(act==="cell"){const c=S.ch.find(x=>x.id===id);if(!c||String(c.done.includes(+a.dataset.n))!==a.getAttribute("aria-pressed")){render();return}}
   // Pagar ou desfazer um mês (o atual ou adiantado).
   if(act==="payfut"){const b=S.bills.find(x=>x.id===id),k=a.dataset.k;
     if(!b||String(!!(b.paid&&b.paid[k]))!==a.dataset.paid){render();return}
-    if(!togglePay(b,k,document.getElementById("fa"+id+k)))return}
+    if(!togglePay(b,k,a.closest(".tx")?.querySelector("[data-amt]")))return}
   if(act==="dep"){const g=S.goals.find(x=>x.id===id),v=parseFloat($("#dep"+id).value);if(v>0)g.saved+=v}
   if(act==="cell"){const c=S.ch.find(x=>x.id===id),n=+a.dataset.n;c.done=c.done.includes(n)?c.done.filter(x=>x!==n):[...c.done,n]}
   save();render();
@@ -681,7 +682,7 @@ function bills(){
   <small class="sub">${b.date?"Conta única":rep(b)?"Todo mês, dia "+b.day+(firstM(b)>ym(new Date())?", a partir de "+firstM(b).slice(5)+"/"+firstM(b).slice(0,4):"")+(b.var?" · valor muda":""):"Vence dia "+b.day+" · "+pl(monthsOf(b).filter(k=>!b.paid[k]).length,"mês em aberto","meses em aberto")}</small>${i.none?"":(t=>t?`<small class="have">${t}</small>`:"")(utilTxt(dueRaw(b,i.key)))}
   <div class="bact">${i.none?`<button class="btn" data-a="addm" data-id="${b.id}">Adicionar mês</button>`:need?`<button class="btn" data-a="bill" data-id="${b.id}">Informar valor</button>`
     :`<button class="btn ${i.paid?"ghost":""}" data-a="payfut" data-id="${b.id}" data-k="${i.key}" data-paid="${i.paid}">${i.paid?"Desfazer pagamento":"Pagar"}</button>`}
-  <button class="btn ghost bplus" data-a="bill" data-id="${b.id}" aria-label="Abrir ${esc(b.name)}: meses, valores e configurações">${ic("M12 5v14M5 12h14",22)}</button></div></div>`}).join("")+
+  ${b.date?"":`<button class="btn ghost bplus" data-a="addm" data-id="${b.id}" aria-label="Adicionar o próximo mês de ${esc(b.name)}">${ic("M12 5v14M5 12h14",22)}</button>`}</div>${monthsCard(b)}</div>`}).join("")+
   (L.length?calCard():'<div class="empty">Nenhuma conta cadastrada.</div>');
 }
 function billForm(open){
@@ -731,7 +732,13 @@ function togglePay(b,key,el){b.paid=b.paid||{};
   if(v>0){b.amt=b.amt||{};b.amt[key]=v}
   const ahead=key!=="once"&&key>iso(new Date()).slice(0,7),note=ahead?`${b.name} (${key.slice(5)}/${key.slice(0,4)})`:b.name;
   let t=true;if(v>0){t=payId(b.id,key);S.tx=S.tx.filter(x=>x.id!==t);S.tx.push({id:t,v:-v,cat:"Contas",note,d:iso(new Date())})}b.paid[key]=t;return true}
-let openMonths=null;
+let openMonths=null,cardM={}; // cardM: dropdown "Meses" aberto em cada cartão (só visual)
+// Meses no cartão: os anteriores (pagos ou em aberto, até 6) e este mês com os próximos adicionados.
+function monthsCard(b){if(b.date)return"";const cur=ym(new Date()),past=Object.keys(b.paid||{}).filter(k=>k!=="once"&&k<cur).sort().slice(-6),
+  ks=[...new Set([...past,...monthsOf(b)])].sort(),prev=ks.filter(k=>k<cur),next=ks.filter(k=>k>=cur),open=next.filter(k=>!(b.paid&&b.paid[k])).length;
+  if(!ks.length)return"";
+  return `<details class="rem mths"${cardM[b.id]?" open":""} ontoggle="cardM['${b.id}']=this.open"><summary>Meses · ${pl(open,"em aberto","em aberto")}${prev.length?" · "+pl(prev.length,"anterior","anteriores"):""}</summary>
+  ${prev.length?`<small class="mgrp">Anteriores</small>${prev.map(k=>monthRow(b,k)).join("")}`:""}${next.length?`<small class="mgrp">Este mês e próximos</small>${next.map(k=>monthRow(b,k)).join("")}`:""}</details>`}
 /* Uma linha por mês (ou uma só, na conta única): valor editável (salva ao sair do campo) e Pagar/Desfazer. */
 function monthRow(b,k){const o={key:k,due:dueOf(b,k),paid:!!(b.paid&&b.paid[k])},a=b.amt&&b.amt[k]>0?b.amt[k]:"",e=amtOf(b,k)||estOf(b,k),
   ahead=k!=="once"&&k>ym(new Date()),rm=!o.paid&&k!=="once"&&(!rep(b)||ahead),
