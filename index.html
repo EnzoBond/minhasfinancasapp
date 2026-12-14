@@ -279,6 +279,11 @@ details.anim[open]>summary~*{animation:drop .24s var(--ease) both}
 .pills{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pill{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .pill b{font-size:18px;font-weight:700}
+/* Guardado: amarelo do tema; o quadro ocupa a linha inteira no resumo */
+.gd{color:var(--amber)}.pill.g{grid-column:1/-1}.pill .gsub{color:var(--mut);font-size:12px;line-height:1.35}
+#tguard.on{color:var(--amber)}.mres .g{grid-column:1/-1}
+.hero2 .pfil{position:absolute;top:10px;right:10px;display:grid;place-items:center;border-radius:50%;z-index:1}.hero2 .pfil.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.chip svg{vertical-align:-3px}
 .lbl{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}.lbl i{display:flex;font-style:normal}
 /* Guardado (atalho para Metas) */
 .row2{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;margin-bottom:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;box-shadow:var(--shadow);transition:transform .15s var(--ease)}
@@ -418,7 +423,26 @@ const CATS=["Salário","Alimentação","Casa","Transporte","Lazer","Saúde","Edu
 const CI={"Salário":["M3 7h18v10H3zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6 10v4M18 10v4","--ok"],"Alimentação":["M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2 1-3 4-3 8h3","--amber"],"Casa":[TABS[0][2],"--sky"],
   "Transporte":["M6 4h12a2 2 0 0 1 2 2v11H4V6a2 2 0 0 1 2-2zM4 12h16M8 17v3M16 17v3M8 15h.01M16 15h.01","--violet"],"Lazer":["M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z","--pink"],
   "Saúde":["M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z","--bad"],"Educação":["M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM8 7h8","--teal"],
-  "Contas":["M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6","--sand"],"Outros":["M3 12V4h8l10 10-8 8zM7.5 7.5h.01","--grey"]};
+  "Contas":["M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6","--sand"],"Outros":["M3 12V4h8l10 10-8 8zM7.5 7.5h.01","--grey"],
+  "Guardado":["M4 8h16v12H4zM4 12h16M10 16h4M7 8V5h10v3","--amber"]};
+// Guardado: dinheiro separado (sai do saldo, mas não é despesa). Não aparece na lista de categorias.
+const GUARD="Guardado",isG=t=>t.cat===GUARD;
+// Filtro de período (só visual, não sincroniza). Sem filtro = mês atual.
+let per=null;
+const inPer=t=>per?t.d>=per.a&&t.d<=per.b:t.d.startsWith(iso(new Date()).slice(0,7));
+const fmtD=d=>d.slice(8)+"/"+d.slice(5,7)+(d.slice(0,4)!==String(new Date().getFullYear())?"/"+d.slice(0,4):"");
+const perTxt=()=>per?`${fmtD(per.a)} a ${fmtD(per.b)}`:"este mês";
+const FUNNEL="M3 5h18l-7 8v6l-4 2v-8z";
+function openPer(){let sh=$("#sheet");if(!sh){sh=document.createElement("div");sh.id="sheet";document.body.appendChild(sh)}sh.className="";
+  const t=new Date(),c=iso(t),y=t.getFullYear(),m=t.getMonth(),m0=c.slice(0,8)+"01";
+  const q=[["Mês passado",iso(new Date(y,m-1,1)),iso(new Date(y,m,0))],["Últimos 30 dias",iso(new Date(y,m,t.getDate()-29)),c],["Este ano",y+"-01-01",c]];
+  sh.innerHTML=`<div class="sbk" onclick="closeEdit()"></div><div class="spn" role="dialog" aria-modal="true" aria-label="Filtrar por período">
+  <div class="shd"><b class="h2">Filtrar por período</b><button class="x" onclick="closeEdit()" aria-label="Fechar">×</button></div>
+  <div class="chips" style="flex-wrap:wrap;margin-top:0"><button class="chip ${per?"":"on"}" onclick="setPer()">Este mês</button>${q.map(([l,a,b])=>`<button class="chip ${per&&per.a===a&&per.b===b?"on":""}" onclick="setPer('${a}','${b}')">${l}</button>`).join("")}</div>
+  <div class="row" style="margin-top:8px"><label>De<input id="pa" type="date" value="${per?per.a:m0}"></label><label>Até<input id="pb" type="date" value="${per?per.b:c}"></label>
+  <button class="btn" style="width:100%" onclick="setPer($('#pa').value,$('#pb').value)">Aplicar</button></div></div>`;
+  document.body.classList.add("noscroll")}
+function setPer(a,b){if(a!==undefined){if(!isD(a)||!isD(b)){showNote("Escolha as duas datas.");return}per=a<=b?{a,b}:{a:b,b:a}}else per=null;closeEdit();render()}
 const hue=c=>`var(${(CI[c]||CI.Outros)[1]})`;
 const catB=c=>`<span class="cat" style="--h:${hue(c)}">${ic((CI[c]||CI.Outros)[0],20)}</span>`;
 const ring=(p,s)=>`<svg class="ring" viewBox="0 0 36 36" width="${s}" height="${s}" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="${Math.max(0,Math.min(100,p)).toFixed(1)} 100" transform="rotate(-90 18 18)"/></svg>`;
@@ -457,8 +481,9 @@ document.addEventListener("click",e=>{
   if(act==="bill"){openBill(id);return}
   if(act==="editbill"){openMonths=id;openBill(id);$("#sheet details.rem[open]")?.scrollIntoView({block:"start"});return}
   if(act==="delm"){const b=S.bills.find(x=>x.id===id),k=a.dataset.k;if(b&&!(b.paid&&b.paid[k])){b.ms=(b.ms||[]).filter(x=>x!==k);if(b.amt)delete b.amt[k]}}
-  if(act==="addm"){const b=S.bills.find(x=>x.id===id);if(b&&!b.date){const L=monthsOf(b),k=a.dataset.dir==="-1"?addM(L.length?L[0]:nextDue(b.day),-1):L.length?addM(L[L.length-1],1):nextDue(b.day);b.ms=[...(b.ms||[]),k];
-    if(bsh!==id){cardM[id]=true;showNote(`${k.slice(5)}/${k.slice(0,4)} adicionado em ${esc(b.name)}`)}}}
+  if(act==="addm"){const b=S.bills.find(x=>x.id===id);if(b&&!b.date){const L=monthsOf(b),k=a.dataset.dir==="-1"?addM(L.length?L[0]:nextDue(b.day),-1):L.length?addM(L[L.length-1],1):nextDue(b.day);
+    // O + do cartão adiciona com um toque: dá para desfazer como uma exclusão.
+    if(bsh!==id){snap();cardM[id]=true;showUndo(`${k.slice(5)}/${k.slice(0,4)} adicionado em ${esc(b.name)}`)}b.ms=[...(b.ms||[]),k]}}
   if(act==="togch"){chOpen[id]=!isOpen(S.ch.find(x=>x.id===id));render();return} // só visual: não grava nem sincroniza
   // Se a sincronização mudou o item enquanto a tela estava parada, mostra o estado novo em vez de fazer o contrário.
   if(act==="cell"){const c=S.ch.find(x=>x.id===id);if(!c||String(c.done.includes(+a.dataset.n))!==a.getAttribute("aria-pressed")){render();return}}
@@ -473,23 +498,23 @@ document.addEventListener("click",e=>{
 
 let txFilter="all",newTx=null;
 function tx(){
-  const today=iso(new Date()),all=[...S.tx].sort((a,b)=>b.d.localeCompare(a.d)),ym=today.slice(0,7);
-  const list=all.filter(t=>txFilter==="all"||(txFilter==="in"?t.v>0:t.v<0));
-  const mi=all.filter(t=>t.d.startsWith(ym)&&t.v>0).reduce((s,t)=>s+t.v,0),mo=all.filter(t=>t.d.startsWith(ym)&&t.v<0).reduce((s,t)=>s-t.v,0);
+  const today=iso(new Date()),all=[...S.tx].sort((a,b)=>b.d.localeCompare(a.d)),pt=all.filter(inPer);
+  const list=(per?pt:all).filter(t=>txFilter==="all"||(txFilter==="in"?t.v>0:txFilter==="g"?isG(t):t.v<0&&!isG(t)));
+  const mi=pt.filter(t=>t.v>0).reduce((s,t)=>s+t.v,0),mo=pt.filter(t=>t.v<0&&!isG(t)).reduce((s,t)=>s-t.v,0),mg=pt.filter(isG).reduce((s,t)=>s-t.v,0),pl2=per?"no período":"no mês";
   const open=newTx===null?!S.tx.length:newTx;
   const chip=(k,l)=>`<button class="chip ${txFilter===k?"on":""}" onclick="txFilter='${k}';render()">${l}</button>`;
   return `<details class="card newch" ${open?"open":""} ontoggle="newTx=this.open"><summary><b class="h2">Novo lançamento</b><span class="chev">${ic("m6 9 6 6 6-6",18)}</span></summary>
   <div class="row" style="margin-top:12px">
-  <div class="seg" role="group" aria-label="Tipo"><button type="button" id="tdesp" class="on" onclick="setTType(-1)">Despesa</button><button type="button" id="trec" onclick="setTType(1)">Receita</button></div><input type="hidden" id="ttype" value="-1">
+  <div class="seg" role="group" aria-label="Tipo"><button type="button" id="tdesp" class="on" onclick="setTType(-1)">Despesa</button><button type="button" id="trec" onclick="setTType(1)">Receita</button><button type="button" id="tguard" onclick="setTType(0)">Guardado</button></div><input type="hidden" id="ttype" value="-1">
   <label style="min-width:100%">Valor<input id="tval" class="bigin" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00"></label>
-  <label>Categoria<select id="tcat">${CATS.filter(c=>c!=="Salário").map(c=>`<option>${c}</option>`).join("")}</select></label>
+  <label id="tcatl">Categoria<select id="tcat">${CATS.filter(c=>c!=="Salário").map(c=>`<option>${c}</option>`).join("")}</select></label>
   <label>Data<input id="tdate" type="date" value="${today}"></label>
   <label style="min-width:100%">Descrição<input id="tnote" maxlength="80" placeholder="Opcional"></label>
   <button class="btn" style="width:100%" onclick="addTx()">Adicionar</button></div></details>
-  <div class="mres"><span><small>Receitas no mês</small><b class="pos">${money(mi)}</b></span><span><small>Despesas no mês</small><b class="neg">${money(mo)}</b></span></div>
-  <div class="chips" role="group" aria-label="Filtro">${chip("all","Todos")}${chip("out","Despesas")}${chip("in","Receitas")}</div>
+  <div class="mres"><span><small>Receitas ${pl2}</small><b class="pos">${money(mi)}</b></span><span><small>Despesas ${pl2}</small><b class="neg">${money(mo)}</b></span>${mg?`<span class="g"><small>Guardado ${pl2}</small><b class="gd">${money(mg)}</b></span>`:""}</div>
+  <div class="chips" role="group" aria-label="Filtro"><button class="chip ${per?"on":""}" onclick="openPer()" aria-label="Filtrar por período">${ic(FUNNEL,16)} ${per?perTxt():"Período"}</button>${chip("all","Todos")}${chip("out","Despesas")}${chip("in","Receitas")}${chip("g","Guardado")}</div>
   <div class="card">${list.length?days(list).map(g=>{const s=g.l.reduce((a,t)=>a+t.v,0);return `<div class="day"><span>${dayLbl(g.d)}</span><small>${money(s)}</small></div>`+
-    g.l.map(t=>`<div class="tx">${catB(t.cat)}<div class="txl"><span class="txn">${esc(t.note||t.cat)}</span>${t.note?`<small>${t.cat}</small>`:""}</div><div class="txr"><b class="${t.v>0?"pos":"neg"}">${money(t.v)}</b><button class="x" data-a="deltx" data-id="${t.id}" aria-label="Excluir lançamento">×</button></div></div>`).join("")}).join(""):'<div class="empty">Nenhum lançamento.</div>'}</div>`;
+    g.l.map(t=>`<div class="tx">${catB(t.cat)}<div class="txl"><span class="txn">${esc(t.note||t.cat)}</span>${t.note?`<small>${t.cat}</small>`:""}</div><div class="txr"><b class="${t.v>0?"pos":isG(t)?"gd":"neg"}">${money(t.v)}</b><button class="x" data-a="deltx" data-id="${t.id}" aria-label="Excluir lançamento">×</button></div></div>`).join("")}).join(""):'<div class="empty">Nenhum lançamento.</div>'}</div>`;
 }
 // Lista já ordenada por data → grupos de um dia cada.
 const days=l=>l.reduce((g,t)=>{const z=g[g.length-1];if(z&&z.d===t.d)z.l.push(t);else g.push({d:t.d,l:[t]});return g},[]);
@@ -497,13 +522,15 @@ function dayLbl(d){const t=new Date();if(d===iso(t))return"Hoje";t.setDate(t.get
   // Ano só quando não é o atual ("Sáb, 10 de jan de 2026").
   const s=new Date(d+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"short",day:"numeric",month:"short",...(d.slice(0,4)!==String(t.getFullYear())?{year:"numeric"}:{})}).replace(/\./g,"");return s.charAt(0).toUpperCase()+s.slice(1)}
 function setTType(v){
-  $("#ttype").value=v;$("#tdesp").classList.toggle("on",v<0);$("#trec").classList.toggle("on",v>0);
+  $("#ttype").value=v;$("#tdesp").classList.toggle("on",v<0);$("#trec").classList.toggle("on",v>0);$("#tguard").classList.toggle("on",v===0);
+  $("#tcatl").style.display=v===0?"none":""; // Guardado não tem categoria (o CSS do label ignora `hidden`)
   const sel=$("#tcat"),cur=sel.value,list=v>0?CATS:CATS.filter(c=>c!=="Salário");
   sel.innerHTML=list.map(c=>`<option>${c}</option>`).join("");sel.value=v>0?"Salário":(list.includes(cur)?cur:list[0]);
 }
 function addTx(){
   const v=parseFloat($("#tval").value);if(!(v>0)){showNote("Digite um valor maior que zero.");$("#tval").focus();return}
-  S.tx.push({id:uid(),v:v*$("#ttype").value,cat:$("#tcat").value,note:$("#tnote").value.trim(),d:$("#tdate").value||iso(new Date())});newTx=false;save();render();
+  const tt=+$("#ttype").value;
+  S.tx.push({id:uid(),v:tt===0?-v:v*tt,cat:tt===0?GUARD:$("#tcat").value,note:$("#tnote").value.trim(),d:$("#tdate").value||iso(new Date())});newTx=false;save();render();
 }
 
 let newGoal=null;
@@ -607,7 +634,7 @@ function showUndo(m){
 const str=(v,m=80)=>[...String(v??"")].slice(0,m).join(""),num=v=>Number.isFinite(+v)?+v:0;
 const isD=v=>/^\d{4}-\d{2}-\d{2}$/.test(v),dt=v=>isD(v)?v:iso(new Date());
 const clean=(a,f)=>Array.isArray(a)?a.map(f).filter(Boolean):[];
-const cTx=x=>x&&({id:str(x.id||uid(),20),v:num(x.v),cat:CATS.includes(x.cat)?x.cat:"Outros",note:str(x.note),d:dt(x.d)});
+const cTx=x=>x&&({id:str(x.id||uid(),20),v:num(x.v),cat:CATS.includes(x.cat)||x.cat===GUARD?x.cat:"Outros",note:str(x.note),d:dt(x.d)});
 const cGoal=x=>x&&num(x.target)>0&&({id:str(x.id||uid(),20),name:str(x.name),target:num(x.target),saved:num(x.saved)});
 const cCh=x=>x&&num(x.n)>=4&&num(x.n)<=400&&num(x.step)>0&&({id:str(x.id||uid(),20),name:str(x.name),n:Math.round(num(x.n)),step:num(x.step),every:Math.max(1,Math.round(num(x.every))||1),round:x.round!==false,...(num(x.target)>0?{target:num(x.target)}:{}),start:dt(x.start),left:Math.max(0,num(x.left)),have:Math.max(0,num(x.have)),done:(Array.isArray(x.done)?x.done:[]).map(Number).filter(k=>Number.isInteger(k)&&k>=1&&k<=num(x.n))});
 const cBill=x=>{if(!x)return null;const o={id:str(x.id||uid(),20),name:str(x.name),v:Math.max(0,num(x.v)),paid:{},var:!!x.var,amt:{}};
@@ -746,7 +773,7 @@ function monthRow(b,k){const o={key:k,due:dueOf(b,k),paid:!!(b.paid&&b.paid[k])}
   dd=o.due.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}),late=!o.paid&&o.due<new Date().setHours(0,0,0,0),sm='style="min-height:44px;padding:0 12px"';
   return `<div class="tx mrow${inst(b).key===k?" cur":""}"><div class="txl"><span class="txn">${lbl}</span><small class="${late?"neg":""}">${o.paid?(ahead?"paga adiantado":"paga"):(late?"venceu ":"vence ")+dd}</small></div><div class="txr" style="gap:4px">`+
   (o.paid?`<b class="pos">${e>0?money(e):"Paga"} ✓</b><button class="btn ghost" ${sm} data-a="payfut" data-id="${b.id}" data-k="${o.key}" data-paid="true">Desfazer</button>`
-    :`<input id="fa${b.id}${o.key}" data-amt="${o.key}" data-id="${b.id}" type="number" inputmode="decimal" min="0" step="0.01" value="${a}" placeholder="${e>0?e.toFixed(2).replace(".",","):"valor"}" aria-label="Valor de ${lbl}" style="width:104px;min-height:44px;padding:8px">
+    :`<input data-amt="${o.key}" data-id="${b.id}" type="number" inputmode="decimal" min="0" step="0.01" value="${a}" placeholder="${e>0?e.toFixed(2).replace(".",","):"valor"}" aria-label="Valor de ${lbl}" style="width:104px;min-height:44px;padding:8px">
     <button class="btn" ${sm} data-a="payfut" data-id="${b.id}" data-k="${o.key}" data-paid="false">Pagar</button>`+
     (rm?`<button class="x" data-a="delm" data-id="${b.id}" data-k="${k}" aria-label="Remover ${lbl}">×</button>`:""))+`</div></div>`}
 /* Janela da conta (abre no "+"): meses, configuração, lembretes e excluir. Redesenhada a cada render(). */
@@ -792,7 +819,9 @@ function saveBill(){
   // Conta única continua única, só muda a data.
   else if(b.date)b.date=dv;
   // Mês a mês: a data escolhida substitui o mês que estava sendo editado (se ainda não foi pago); vindo de "todo mês", fica só o mês escolhido.
-  else{const ms=(b.ms||[]).filter(k=>!(ch&&!wasRep&&k===old&&k!==m0&&!(b.paid&&b.paid[k])));b.day=day;b.rep=false;delete b.from;b.ms=[...new Set([...ms,m0])]}
+  else{const ms=wasRep?[]:(b.ms||[]).filter(k=>!(ch&&k===old&&k!==m0&&!(b.paid&&b.paid[k])));b.day=day;
+    // Vindo de "todo mês": valores já digitados para meses futuros (não pagos) também fariam o mês aparecer.
+    if(wasRep&&b.amt){const c=ym(new Date());for(const k in b.amt)if(k>=c&&k!==m0&&!(b.paid&&b.paid[k]))delete b.amt[k]}b.rep=false;delete b.from;b.ms=[...new Set([...ms,m0])]}
   openMonths=null;save();render();showUndo("Conta atualizada");
 }
 // Valor de um mês: grava ao sair do campo. A tela só redesenha depois, para não engolir o toque no "Pagar" ao lado.
@@ -862,24 +891,25 @@ function billRem(b){
 const ic=(d,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 function setDate(){const s=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}),e=$("#today");if(e)e.textContent=s.charAt(0).toUpperCase()+s.slice(1)}
 function home2(){
-  const bal=S.tx.reduce((s,t)=>s+t.v,0),ym=iso(new Date()).slice(0,7),mt=S.tx.filter(t=>t.d.startsWith(ym));
-  const inc=mt.filter(t=>t.v>0).reduce((s,t)=>s+t.v,0),out=mt.filter(t=>t.v<0).reduce((s,t)=>s-t.v,0);
+  const bal=S.tx.reduce((s,t)=>s+t.v,0),mt=S.tx.filter(inPer),pm=per?"no período":"este mês";
+  const inc=mt.filter(t=>t.v>0).reduce((s,t)=>s+t.v,0),out=mt.filter(t=>t.v<0&&!isG(t)).reduce((s,t)=>s-t.v,0),gd=mt.filter(isG).reduce((s,t)=>s-t.v,0);
   const gs=S.goals.reduce((s,g)=>s+g.saved,0)+S.ch.reduce((s,c)=>s+chSaved(c),0);
   const h=new Date().getHours(),g=h<12?"Bom dia":h<18?"Boa tarde":"Boa noite";
-  const by={};mt.filter(t=>t.v<0).forEach(t=>by[t.cat]=(by[t.cat]||0)-t.v);
+  const by={};mt.filter(t=>t.v<0&&!isG(t)).forEach(t=>by[t.cat]=(by[t.cat]||0)-t.v);
   const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]),nb=sorted().filter(x=>!x.i.paid).slice(0,3),ct=rows.reduce((s,r)=>s+r[1],0);
   const gt=S.goals.reduce((s,g)=>s+g.target,0)+S.ch.reduce((s,c)=>s+ctot(c),0),gp=gt>0?Math.min(100,gs/gt*100):0;
   const sp=inc>0?out/inc*100:0;
-  return `<section class="hero2"><small><i class="hi">${g},</i> seu saldo atual</small><div class="big ${bal<0?"neg":""}" data-v="${bal}">${money(bal)}</div>${spark()}
+  return `<section class="hero2"><button class="x pfil${per?" on":""}" onclick="openPer()" aria-label="Filtrar por período${per?" (filtrando "+perTxt()+")":""}">${ic(FUNNEL,18)}</button><small><i class="hi">${g},</i> seu saldo atual</small><div class="big ${bal<0?"neg":""}" data-v="${bal}">${money(bal)}</div>${spark()}
   <div class="flow"><div class="meter${inc||out?"":" off"}"><i style="--w:${inc>0?Math.min(100,sp):out>0?100:0}%"></i></div>
-  <small>${inc>0?`Você gastou <b>${sp.toFixed(0)}%</b> do que entrou este mês`:out>0?"Despesas sem receita lançada este mês":"Nada lançado este mês"}</small></div><div class="pills"><div class="pill"><span class="lbl"><i class="pos">${ic("M7 17 17 7M8 7h9v9",16)}</i> Receitas</span><b class="pos">${money(inc)}</b></div>
-  <div class="pill"><span class="lbl"><i class="neg">${ic("M7 7l10 10M17 8v9H8",16)}</i> Despesas</span><b class="neg">${money(out)}</b></div></div></section>
+  <small>${inc>0?`Você gastou <b>${sp.toFixed(0)}%</b> do que entrou ${pm}`:out>0?"Despesas sem receita lançada "+pm:"Nada lançado "+pm}${per?` · <b>${perTxt()}</b>`:""}</small></div><div class="pills"><div class="pill"><span class="lbl"><i class="pos">${ic("M7 17 17 7M8 7h9v9",16)}</i> Receitas</span><b class="pos">${money(inc)}</b></div>
+  <div class="pill"><span class="lbl"><i class="neg">${ic("M7 7l10 10M17 8v9H8",16)}</i> Despesas</span><b class="neg">${money(out)}</b></div>
+  <div class="pill g"><span class="lbl"><i class="gd">${ic(CI[GUARD][0],16)}</i> Guardado</span><b class="gd">${money(gd+gs)}</b><small class="gsub">${money(gd)} em lançamentos ${pm} · ${money(gs)} em metas e desafios</small></div></div></section>
   <button class="row2" data-t="goals"><span class="rg">${ring(gp,52)}<b>${gp.toFixed(0)}%</b></span><span class="grow"><small>Guardado em metas e desafios</small><b>${money(gs)}</b></span><span class="chev">${ic("m9 6 6 6-6 6")}</span></button>
   <div class="card"><div class="head"><b class="h2">Próximas contas</b><button class="link" data-t="bills">Ver todas</button></div>
   ${nb.length?nb.map(({b,i})=>{const [t,c]=st(i);return `<div class="tx">${calT(i.due,c)}<div class="txl"><span class="txn">${esc(b.name)}</span><small>${valTxt(b,i,0).replace(/ · $/,"")||"Sem valor"}</small></div><b class="${c} stt">${t}</b></div>`}).join(""):'<div class="empty">Nenhuma conta a pagar.<br><button class="link" data-t="bills">Cadastrar conta</button></div>'}</div>
   ${cfg().calHome&&S.bills.length?calCard():""}
   <div class="card"><div class="head"><b class="h2">Gastos por categoria</b>${ct?`<small>${money(ct)}</small>`:""}</div>${rows.length?`<div class="stack">${rows.map(([c,v])=>`<i style="flex:${v};--h:${hue(c)}"></i>`).join("")}</div>`+
-    rows.map(([c,v])=>`<div class="crow">${catB(c)}<span class="grow">${c}<small>${(v/ct*100).toFixed(0)}% do mês</small></span><b>${money(v)}</b></div>`).join(""):'<div class="empty">Nenhum gasto este mês.<br><button class="link" data-t="tx" onclick="newTx=true">Adicionar gasto</button></div>'}</div>`;
+    rows.map(([c,v])=>`<div class="crow">${catB(c)}<span class="grow">${c}<small>${(v/ct*100).toFixed(0)}% ${per?"do período":"do mês"}</small></span><b>${money(v)}</b></div>`).join(""):'<div class="empty">Nenhum gasto ${pm}.<br><button class="link" data-t="tx" onclick="newTx=true">Adicionar gasto</button></div>'}</div>`;
 }
 // Saldo dia a dia neste mês (do saldo de abertura até hoje).
 function spark(){
@@ -967,7 +997,7 @@ function openEdit(id){
   document.body.classList.add("noscroll");edPv();
 }
 function closeEdit(){const sh=$("#sheet");if(sh)sh.remove();document.body.classList.remove("noscroll");ed=null;if(thTrig){thTrig=false;$("#view .trow")?.focus()}}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(ed||$("#sheet.ths"))closeEdit();if(bsh)closeBill()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(bsh)closeBill();else if($("#sheet"))closeEdit()}});
 function edIn(src){
   if(!ed)return;
   if(src==="t"){ed.drv="t";ed.target=+$("#etar").value}
