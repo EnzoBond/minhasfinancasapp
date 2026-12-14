@@ -431,18 +431,18 @@ const GUARD="Guardado",isG=t=>t.cat===GUARD;
 let per=null;
 const inPer=t=>per?t.d>=per.a&&t.d<=per.b:t.d.startsWith(iso(new Date()).slice(0,7));
 const fmtD=d=>d.slice(8)+"/"+d.slice(5,7)+(d.slice(0,4)!==String(new Date().getFullYear())?"/"+d.slice(0,4):"");
-const perTxt=()=>per?`${fmtD(per.a)} a ${fmtD(per.b)}`:"este mês";
+const perTxt=()=>per?per.all?"todo o período":`${fmtD(per.a)} a ${fmtD(per.b)}`:"este mês";
 const FUNNEL="M3 5h18l-7 8v6l-4 2v-8z";
 function openPer(){let sh=$("#sheet");if(!sh){sh=document.createElement("div");sh.id="sheet";document.body.appendChild(sh)}sh.className="";
   const t=new Date(),c=iso(t),y=t.getFullYear(),m=t.getMonth(),m0=c.slice(0,8)+"01";
   const q=[["Mês passado",iso(new Date(y,m-1,1)),iso(new Date(y,m,0))],["Últimos 30 dias",iso(new Date(y,m,t.getDate()-29)),c],["Este ano",y+"-01-01",c]];
   sh.innerHTML=`<div class="sbk" onclick="closeEdit()"></div><div class="spn" role="dialog" aria-modal="true" aria-label="Filtrar por período">
   <div class="shd"><b class="h2">Filtrar por período</b><button class="x" onclick="closeEdit()" aria-label="Fechar">×</button></div>
-  <div class="chips" style="flex-wrap:wrap;margin-top:0"><button class="chip ${per?"":"on"}" onclick="setPer()">Este mês</button>${q.map(([l,a,b])=>`<button class="chip ${per&&per.a===a&&per.b===b?"on":""}" onclick="setPer('${a}','${b}')">${l}</button>`).join("")}</div>
-  <div class="row" style="margin-top:8px"><label>De<input id="pa" type="date" value="${per?per.a:m0}"></label><label>Até<input id="pb" type="date" value="${per?per.b:c}"></label>
+  <div class="chips" style="flex-wrap:wrap;margin-top:0"><button class="chip ${per?"":"on"}" onclick="setPer()">Este mês</button><button class="chip ${per&&per.all?"on":""}" onclick="setPer('all')">Todo o período</button>${q.map(([l,a,b])=>`<button class="chip ${per&&per.a===a&&per.b===b?"on":""}" onclick="setPer('${a}','${b}')">${l}</button>`).join("")}</div>
+  <div class="row" style="margin-top:8px"><label>De<input id="pa" type="date" value="${per&&!per.all?per.a:m0}"></label><label>Até<input id="pb" type="date" value="${per&&!per.all?per.b:c}"></label>
   <button class="btn" style="width:100%" onclick="setPer($('#pa').value,$('#pb').value)">Aplicar</button></div></div>`;
   document.body.classList.add("noscroll")}
-function setPer(a,b){if(a!==undefined){if(!isD(a)||!isD(b)){showNote("Escolha as duas datas.");return}per=a<=b?{a,b}:{a:b,b:a}}else per=null;closeEdit();render()}
+function setPer(a,b){if(a==="all")per={all:1,a:"0000-01-01",b:"9999-12-31"};else if(a!==undefined){if(!isD(a)||!isD(b)){showNote("Escolha as duas datas.");return}per=a<=b?{a,b}:{a:b,b:a}}else per=null;closeEdit();render()}
 const hue=c=>`var(${(CI[c]||CI.Outros)[1]})`;
 const catB=c=>`<span class="cat" style="--h:${hue(c)}">${ic((CI[c]||CI.Outros)[0],20)}</span>`;
 const ring=(p,s)=>`<svg class="ring" viewBox="0 0 36 36" width="${s}" height="${s}" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="${Math.max(0,Math.min(100,p)).toFixed(1)} 100" transform="rotate(-90 18 18)"/></svg>`;
@@ -891,7 +891,7 @@ function billRem(b){
 const ic=(d,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 function setDate(){const s=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}),e=$("#today");if(e)e.textContent=s.charAt(0).toUpperCase()+s.slice(1)}
 function home2(){
-  const pe=per&&per.b<iso(new Date())?per.b:null,bal=S.tx.reduce((s,t)=>pe&&t.d>pe?s:s+t.v,0),mt=S.tx.filter(inPer),pm=per?"no período":"este mês";
+  const pe=per&&per.b<iso(new Date())?per.b:null,bal=S.tx.reduce((s,t)=>pe&&t.d>pe?s:s+t.v,0),mt=S.tx.filter(inPer),pm=per?per.all?"desde o começo":"no período":"este mês";
   const inc=mt.filter(t=>t.v>0).reduce((s,t)=>s+t.v,0),out=mt.filter(t=>t.v<0&&!isG(t)).reduce((s,t)=>s-t.v,0),gd=mt.filter(isG).reduce((s,t)=>s-t.v,0);
   const gs=S.goals.reduce((s,g)=>s+g.saved,0)+S.ch.reduce((s,c)=>s+chSaved(c),0);
   const h=new Date().getHours(),g=h<12?"Bom dia":h<18?"Boa tarde":"Boa noite";
@@ -899,9 +899,9 @@ function home2(){
   const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]),nb=sorted().filter(x=>!x.i.paid).slice(0,3),ct=rows.reduce((s,r)=>s+r[1],0);
   const gt=S.goals.reduce((s,g)=>s+g.target,0)+S.ch.reduce((s,c)=>s+ctot(c),0),gp=gt>0?Math.min(100,gs/gt*100):0;
   const sp=inc>0?out/inc*100:0;
-  return `<section class="hero2"><button class="x pfil${per?" on":""}" onclick="openPer()" aria-label="Filtrar por período${per?" (filtrando "+perTxt()+")":""}">${ic(FUNNEL,18)}</button><small><i class="hi">${g},</i> ${pe?"seu saldo em "+fmtD(pe):"seu saldo atual"}</small><div class="big ${bal<0?"neg":""}" data-v="${bal}">${money(bal)}</div>${spark()}
+  return `<section class="hero2"><button class="x pfil${per?" on":""}" onclick="openPer()" aria-label="Filtrar por período${per?" (filtrando "+perTxt()+")":""}">${ic(FUNNEL,18)}</button><small><i class="hi">${g},</i> ${per&&!per.all?"seu saldo de "+perTxt():"seu saldo atual"}</small><div class="big ${bal<0?"neg":""}" data-v="${bal}">${money(bal)}</div>${spark()}
   <div class="flow"><div class="meter${inc||out?"":" off"}"><i style="--w:${inc>0?Math.min(100,sp):out>0?100:0}%"></i></div>
-  <small>${inc>0?`Você gastou <b>${sp.toFixed(0)}%</b> do que entrou ${pm}`:out>0?"Despesas sem receita lançada "+pm:"Nada lançado "+pm}${per?` · <b>${perTxt()}</b>`:""}</small></div><div class="pills"><div class="pill"><span class="lbl"><i class="pos">${ic("M7 17 17 7M8 7h9v9",16)}</i> Receitas</span><b class="pos">${money(inc)}</b></div>
+  <small>${inc>0?`Você gastou <b>${sp.toFixed(0)}%</b> do que entrou ${pm}`:out>0?"Despesas sem receita lançada "+pm:"Nada lançado "+pm}${per&&!per.all?` · <b>${perTxt()}</b>`:""}</small></div><div class="pills"><div class="pill"><span class="lbl"><i class="pos">${ic("M7 17 17 7M8 7h9v9",16)}</i> Receitas</span><b class="pos">${money(inc)}</b></div>
   <div class="pill"><span class="lbl"><i class="neg">${ic("M7 7l10 10M17 8v9H8",16)}</i> Despesas</span><b class="neg">${money(out)}</b></div>
   <div class="pill g"><span class="lbl"><i class="gd">${ic(CI[GUARD][0],16)}</i> Guardado</span><b class="gd">${money(gd+gs)}</b><small class="gsub">${money(gd)} em lançamentos ${pm} · ${money(gs)} em metas e desafios</small></div></div></section>
   <button class="row2" data-t="goals"><span class="rg">${ring(gp,52)}<b>${gp.toFixed(0)}%</b></span><span class="grow"><small>Guardado em metas e desafios</small><b>${money(gs)}</b></span><span class="chev">${ic("m9 6 6 6-6 6")}</span></button>
@@ -914,7 +914,7 @@ function home2(){
 // Saldo dia a dia neste mês (do saldo de abertura até hoje).
 function spark(){
   // do início do período (ou do mês) até o fim dele, sem passar de hoje
-  const td=iso(new Date()),a=per?per.a:td.slice(0,8)+"01",e=per&&per.b<td?per.b:td,by={};let b=0;
+  const td=iso(new Date()),a=per?per.all?S.tx.reduce((m,x)=>x.d<m?x.d:m,td):per.a:td.slice(0,8)+"01",e=per&&per.b<td?per.b:td,by={};let b=0;
   S.tx.forEach(x=>{if(x.d<a)b+=x.v;else if(x.d<=e)by[x.d]=(by[x.d]||0)+x.v});
   const pts=[b];for(const d=new Date(a+"T12:00");iso(d)<=e;d.setDate(d.getDate()+1)){b+=by[iso(d)]||0;pts.push(b)}
   const lo=Math.min(...pts),r=Math.max(...pts)-lo;if(!r)return"";
