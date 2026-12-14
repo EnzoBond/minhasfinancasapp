@@ -891,7 +891,7 @@ function billRem(b){
 const ic=(d,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 function setDate(){const s=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}),e=$("#today");if(e)e.textContent=s.charAt(0).toUpperCase()+s.slice(1)}
 function home2(){
-  const bal=S.tx.reduce((s,t)=>s+t.v,0),mt=S.tx.filter(inPer),pm=per?"no período":"este mês";
+  const pe=per&&per.b<iso(new Date())?per.b:null,bal=S.tx.reduce((s,t)=>pe&&t.d>pe?s:s+t.v,0),mt=S.tx.filter(inPer),pm=per?"no período":"este mês";
   const inc=mt.filter(t=>t.v>0).reduce((s,t)=>s+t.v,0),out=mt.filter(t=>t.v<0&&!isG(t)).reduce((s,t)=>s-t.v,0),gd=mt.filter(isG).reduce((s,t)=>s-t.v,0);
   const gs=S.goals.reduce((s,g)=>s+g.saved,0)+S.ch.reduce((s,c)=>s+chSaved(c),0);
   const h=new Date().getHours(),g=h<12?"Bom dia":h<18?"Boa tarde":"Boa noite";
@@ -899,7 +899,7 @@ function home2(){
   const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]),nb=sorted().filter(x=>!x.i.paid).slice(0,3),ct=rows.reduce((s,r)=>s+r[1],0);
   const gt=S.goals.reduce((s,g)=>s+g.target,0)+S.ch.reduce((s,c)=>s+ctot(c),0),gp=gt>0?Math.min(100,gs/gt*100):0;
   const sp=inc>0?out/inc*100:0;
-  return `<section class="hero2"><button class="x pfil${per?" on":""}" onclick="openPer()" aria-label="Filtrar por período${per?" (filtrando "+perTxt()+")":""}">${ic(FUNNEL,18)}</button><small><i class="hi">${g},</i> seu saldo atual</small><div class="big ${bal<0?"neg":""}" data-v="${bal}">${money(bal)}</div>${spark()}
+  return `<section class="hero2"><button class="x pfil${per?" on":""}" onclick="openPer()" aria-label="Filtrar por período${per?" (filtrando "+perTxt()+")":""}">${ic(FUNNEL,18)}</button><small><i class="hi">${g},</i> ${pe?"seu saldo em "+fmtD(pe):"seu saldo atual"}</small><div class="big ${bal<0?"neg":""}" data-v="${bal}">${money(bal)}</div>${spark()}
   <div class="flow"><div class="meter${inc||out?"":" off"}"><i style="--w:${inc>0?Math.min(100,sp):out>0?100:0}%"></i></div>
   <small>${inc>0?`Você gastou <b>${sp.toFixed(0)}%</b> do que entrou ${pm}`:out>0?"Despesas sem receita lançada "+pm:"Nada lançado "+pm}${per?` · <b>${perTxt()}</b>`:""}</small></div><div class="pills"><div class="pill"><span class="lbl"><i class="pos">${ic("M7 17 17 7M8 7h9v9",16)}</i> Receitas</span><b class="pos">${money(inc)}</b></div>
   <div class="pill"><span class="lbl"><i class="neg">${ic("M7 7l10 10M17 8v9H8",16)}</i> Despesas</span><b class="neg">${money(out)}</b></div>
@@ -913,9 +913,10 @@ function home2(){
 }
 // Saldo dia a dia neste mês (do saldo de abertura até hoje).
 function spark(){
-  const t=new Date(),m=iso(t).slice(0,7),by={};let b=0;
-  S.tx.forEach(x=>{if(x.d<m)b+=x.v;else if(x.d.startsWith(m))by[+x.d.slice(8)]=(by[+x.d.slice(8)]||0)+x.v});
-  const pts=[b];for(let d=1;d<=t.getDate();d++){b+=by[d]||0;pts.push(b)}
+  // do início do período (ou do mês) até o fim dele, sem passar de hoje
+  const td=iso(new Date()),a=per?per.a:td.slice(0,8)+"01",e=per&&per.b<td?per.b:td,by={};let b=0;
+  S.tx.forEach(x=>{if(x.d<a)b+=x.v;else if(x.d<=e)by[x.d]=(by[x.d]||0)+x.v});
+  const pts=[b];for(const d=new Date(a+"T12:00");iso(d)<=e;d.setDate(d.getDate()+1)){b+=by[iso(d)]||0;pts.push(b)}
   const lo=Math.min(...pts),r=Math.max(...pts)-lo;if(!r)return"";
   const ln="M"+pts.map((v,i)=>(i/(pts.length-1)*100).toFixed(2)+" "+(30-(v-lo)/r*27).toFixed(2)).join("L");
   return `<svg class="spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><path class="area" d="${ln}L100 32L0 32Z"/><path class="ln" d="${ln}"/></svg>`;
