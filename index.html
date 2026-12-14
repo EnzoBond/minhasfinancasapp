@@ -891,7 +891,7 @@ function billRem(b){
 const ic=(d,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 function setDate(){const s=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}),e=$("#today");if(e)e.textContent=s.charAt(0).toUpperCase()+s.slice(1)}
 function home2(){
-  const pe=per&&per.b<iso(new Date())?per.b:null,bal=S.tx.reduce((s,t)=>pe&&t.d>pe?s:s+t.v,0),mt=S.tx.filter(inPer),pm=per?per.all?"desde o começo":"no período":"este mês";
+  const mt=S.tx.filter(inPer),bal=(per&&!per.all?mt:S.tx).reduce((s,t)=>s+t.v,0),pm=per?per.all?"desde o começo":"no período":"este mês";
   const inc=mt.filter(t=>t.v>0).reduce((s,t)=>s+t.v,0),out=mt.filter(t=>t.v<0&&!isG(t)).reduce((s,t)=>s-t.v,0),gd=mt.filter(isG).reduce((s,t)=>s-t.v,0);
   const gs=S.goals.reduce((s,g)=>s+g.saved,0)+S.ch.reduce((s,c)=>s+chSaved(c),0);
   const h=new Date().getHours(),g=h<12?"Bom dia":h<18?"Boa tarde":"Boa noite";
